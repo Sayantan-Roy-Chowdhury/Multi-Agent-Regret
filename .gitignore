@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+# raw training runs (metrics + weights, ~10 MB); figures/ and data/ stay tracked
+experiments/results/*/runs/
+wandb/
+Previous Markdown files/

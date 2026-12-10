@@ -1,0 +1,134 @@
+# Every setting used by the experiments. Explanations are in README.md (same folder).
+# The notebooks read this file through `core.load_params()`; nothing is hard-coded elsewhere.
+
+numerics:
+  dtype: float64
+  torch_threads: 1
+  regret_tolerance: 1.0e-10     # regrets below -tol raise an error (they must be >= 0)
+
+# ---------------------------------------------------------------- games
+games:
+  A:                            # single-agent navigation sanity check 
+    grid_size: 5
+    blocked_cells: [[1, 1], [2, 1], [3, 3]]
+    start: [4, 0]
+    goal: [0, 4]
+    horizon: 12
+    gamma: 0.99
+
+  B:                            # the two-player grid game used by all main experiments
+    grid_size: 3
+    start_p1: [1, 0]
+    start_p2: [1, 2]
+    goals: {A: [0, 1], B: [2, 1]}   # any other cell counts as "N" (no goal)
+    horizon: 4
+    gamma: 1.0
+    # Terminal payoff [reward P1, reward P2]. Rows = P1's final cell (A, B, N), columns = P2's.
+    payoffs:
+      coordination:
+        - [[1, 1],       [0, 0],       [0.25, 0.25]]
+        - [[0, 0],       [1, 1],       [0.25, 0.25]]
+        - [[0.25, 0.25], [0.25, 0.25], [0, 0]]
+      zero_sum:                 # P1 wants to match P2's goal; P2 wants to mismatch
+        - [[1, -1],  [-1, 1], [1, -1]]
+        - [[-1, 1],  [1, -1], [1, -1]]
+        - [[-1, 1],  [-1, 1], [0, 0]]
+      general_sum:              # both want to meet, but disagree on where
+        - [[2, 1], [0, 0], [0, 0]]
+        - [[0, 0], [1, 2], [0, 0]]
+        - [[0, 0], [0, 0], [0, 0]]
+
+# ---------------------------------------------------------------- learners
+network:
+  hidden_widths: [16, 16]       # MLP: inputs -> 16 -> 16 -> 5 actions, ReLU, softmax output
+  activation: relu
+  # Player i (0 or 1) in experiment seed s is initialised with torch seed 2*s + i.
+
+training:
+  algorithm: simultaneous exact policy-gradient ascent on each player's own return
+  learning_rate: 0.1
+  steps: 5000
+  measure_every: 50             # exact J, B, R and behaviour are logged at these steps
+  checkpoint_every: 250         # network weights are stored at these steps
+
+seeds:
+  discovery: [0, 1, 2, 3, 4]                              # used while designing experiments
+  confirmation: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]  # fresh seeds, criteria fixed beforehand
+
+criteria:
+  low_regret: 0.05              # "approximate equilibrium": max_i R_i <= this
+  same_goal: 0.9                # ... and P(both end at the same goal) > this
+  zero_sum_exploitable: 0.5     # zero-sum "failure" criterion: max_i R_i > this
+  regret_thresholds: [0.01, 0.05, 0.1]
+
+# ---------------------------------------------------------------- per-experiment settings
+experiments:
+  e0_validation:
+    monte_carlo_episodes: 20000
+    monte_carlo_tolerance_se: 5         # |MC mean - exact| must be <= 5 standard errors
+    finite_difference_eps: 1.0e-6
+    game_a_steps: 25
+
+  e1_pilot:
+    seed: 0
+    steps: 500
+    measure_every: 10
+    checkpoint_every: 25
+    cross_play_steps: [0, 125, 250, 375, 500]
+    policy_plot_steps: [0, 250, 500]
+    slice_grid_points: 21
+    slice_radius_candidates: [0.05, 0.1, 0.2, 0.4]
+    slice_max_policy_tv: 0.05           # largest radius whose policy change stays below this
+    slice_random_seed: 0
+
+  mechanisms:
+    ablation_steps: [0, 250, 500]
+    ablation_effect_bound: 0.01         # hypothesis: |delta J| < this when conditioning is removed
+    freeze_from_step: 250
+    freeze_to_step: 500
+    freeze_measure_every: 10
+    freeze_checkpoint_every: 25
+    small_learning_rate: 0.03
+    small_learning_rate_steps: 1667     # 0.03 * 1667 ~= 0.1 * 500 (matched "learning time")
+
+  long_coordination:
+    tabular_seed: 0
+    cross_play_steps: [500, 1000, 2500, 5000]
+
+  reward_modes:
+    modes: [coordination, zero_sum, general_sum]
+    cross_checkpoint_every: 250
+    recurrence:                         # exploratory test for policy-space cycles
+      close_tv: 0.02                    # a return counts if policy TV < close_tv ...
+      excursion_tv: 0.1                 # ... after moving away by more than excursion_tv ...
+      min_lag_steps: 500                # ... at least this many updates later
+
+  geometry:
+    checkpoints:                        # [mode, step] of seed 0 where the full Jacobian is computed
+      - [coordination, 500]
+      - [coordination, 5000]
+      - [zero_sum, 500]
+      - [zero_sum, 1000]
+      - [zero_sum, 5000]
+      - [general_sum, 5000]
+    finite_difference_eps: [1.0e-4, 1.0e-5, 1.0e-6, 1.0e-7]
+    finite_difference_max_error: 1.0e-4
+    slice_steps: [1000, 5000]           # zero-sum seed 0
+    slice_radius: 0.2
+    slice_grid_points: 21
+
+  bottleneck:
+    seed_for_sensitivity: 0
+    freeze_seeds: [0, 2, 4]
+    freeze_start_step: 5000
+    freeze_steps: 1000
+    freeze_measure_every: 25
+    rescale_factor: 0.1                 # multiply P2's output-layer weights and bias by this
+    perturb_steps: [1000, 5000]
+    perturb_radii: [0.05, 0.2]
+    perturb_continue_steps: 250
+    perturb_measure_every: 25
+    perturb_random_seed: 0
+    small_learning_rate: 0.03
+    small_learning_rate_steps: 16667
+    tabular_seed: 0

@@ -1,0 +1,7 @@
+mode,group,n,passed,ci95,median_max_regret,iqr_max_regret,chose_A,chose_B,P1_return_positive
+coordination,discovery,5,5,"[0.478, 1.000]",0.0001164584672024,0.000116 - 0.000127,2,3,5
+coordination,confirmation,10,10,"[0.692, 1.000]",0.0001263606274628,0.000121 - 0.000136,6,4,10
+zero_sum,discovery,5,5,"[0.478, 1.000]",1.999913928554156,1.999890 - 1.999944,3,2,5
+zero_sum,confirmation,10,10,"[0.692, 1.000]",1.9999288556547987,1.999915 - 1.999942,5,1,6
+general_sum,discovery,5,5,"[0.478, 1.000]",0.0001390100794271,0.000129 - 0.000155,2,3,5
+general_sum,confirmation,10,10,"[0.692, 1.000]",0.00014858407691890001,0.000135 - 0.000158,5,5,10
