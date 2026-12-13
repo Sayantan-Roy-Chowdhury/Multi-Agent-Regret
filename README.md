@@ -113,18 +113,3 @@ Closed-form 2 × 2 games show: rotation in matching pennies (eigenvalues ±i/4);
 lines in binary coordination; that return ascent can *increase* one player's regret even with identical interests;
 and that regret can approach 2 while the gradient vanishes. Also stated: in the coordination grid no finite network
 weights give exactly zero regret, so the low-regret endpoints are approximate equilibria.
-
-## What is not claimed
-
-No discrete learning stages, neural-grid saddles, singular equilibrium sets, bifurcations, invariant manifolds or
-LLC estimates were established. Results hold for this game, architecture, horizon and step size. Ten fresh seeds per
-mode leave wide intervals. Discovery seeds are descriptive only.
-
-## Provenance
-
-The runs were produced on 2026-11-26 by the original scripts. That code was replaced by `experiments/core.py` on
-2026-12-08 and the results were moved into `experiments/results/`. Re-training a sample with the new code reproduced
-the originals exactly: identical network weights at every checkpoint, including a full 5000-step zero-sum run, and
-metrics equal to within 4 × 10⁻¹⁶. Coordination seed 0 was retrained in full with the new code. The original
-protocol, plans, logs and per-batch reports are in `Previous Markdown files/`. Image links inside those files point
-to the old `results/` folder, which no longer exists.
