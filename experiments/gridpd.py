@@ -1350,3 +1350,24 @@ def prior_eta_job(job):
           checkpoint_every=int(round(X['checkpoint_every'] * k)), temperature=T, noise_seed=E['noise']['noise_seed'],
           weight_decay=X['precision'] * T)
     return str(path)
+
+
+def norm_eta_job(job):
+    """job = (out, name, mode, eta, split): `norm_job` with learning rate eta, for steps x 0.3 / eta updates, measured and
+    checkpointed at the same diffusion times (eta x t). Tests whether a behaviour that sits at the edge of stability
+    (sharpness near 2 / 0.3) becomes stable when 2 / eta is larger."""
+    out, name, mode, eta, split = job
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['norm_control']
+    kwargs = dict(X['modes'][mode])
+    T = kwargs.pop('temperature', X['temperature'])
+    seeds = E['seeds'] if split == 'discovery' else E['confirmation_seeds']
+    path = Path(out) / 'runs' / 'norm' / f'{name}_T{T:g}_{mode}_eta{eta:g}_{split}'
+    if (path / 'metrics.csv').exists():
+        return str(path)
+    noise_seed = E['noise']['noise_seed'] + (0 if split == 'discovery' else 1000)
+    k = E['learning_rate'] / eta
+    train(game(name, E), seeds, int(round(X['steps'] * k)), eta, path=path, measure_every=int(round(X['measure_every'] * k)),
+          checkpoint_every=int(round(X['checkpoint_every'] * k)), temperature=T, noise_seed=noise_seed, **kwargs)
+    return str(path)

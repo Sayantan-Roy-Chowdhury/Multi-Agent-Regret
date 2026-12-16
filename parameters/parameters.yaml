@@ -333,6 +333,15 @@ experiments:
       #     least 6 of 8 seeds in DD at the end.
       # (2) T = 1e-3, eta = 0.05 (eta = 0.3: CC 60 %, NN 34 %, DD 0 %): DD dominates if the D minimum still exists at
       #     decay 0.05 with sharpness below 2/0.05 = 40 (the stability locator decides), and stays absent otherwise.
+    cycle_eta:                          # the fixed-norm cooperation-defection cycle (notebook 15) at a smaller step
+      game: zone_pd_d1
+      mode: fixed
+      eta: 0.1
+      # Observation before this run: in the eta = 0.3 cycle runs player 1's own sharpness at DD checkpoints has median
+      # 3.8 and 90th percentile 6.63, right at 2 / 0.3 = 6.67, against median 0.09 at CC. Prediction: if the direct
+      # DD -> CC jumps are ejections at the edge of stability, then at eta = 0.1 (2 / eta = 20) DD is stable: the DD
+      # share rises above the 33-38 % of eta = 0.3, direct DD -> CC jumps per seed fall below CC -> DD ones or vanish,
+      # and the entropy production at lag 1 falls below the 0.033-0.037 of eta = 0.3.
     stability_locator:                  # where does the interior D minimum disappear (Morse), at a small step?
       game: zone_pd_d1
       eta: 0.05
