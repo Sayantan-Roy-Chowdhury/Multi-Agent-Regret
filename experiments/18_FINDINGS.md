@@ -162,6 +162,25 @@ ground state of the Witten Laplacian −T²Δ + W with W = ¼‖∇V‖² − (T
   Gibbs prediction (an energy margin of about 0.3/T ≈ 1000 nats). The large-step
   learner is not at the Witten ground state because the defecting basin is
   sharper than 2/η.
+- **Out of sample: the prior precision.** At T = 10⁻³ the precision c moves the
+  decay a = cT. These were recorded before the runs.
+  - **c = 25 (a = 0.025, S ≈ 13.5): both predictions held.**
+    - η = 0.1 (ηS ≈ 1.35): D 100 % in every chain from both starts, return
+      0.95.
+    - η = 0.3 (ηS ≈ 4): D 42 %, with 88 switches per chain.
+    - The defecting checkpoints of the η = 0.3 run have median sharpness 12.6,
+      far past the edge.
+  - **c = 5 (a = 0.005, S ≈ 4): the prediction failed.** It said D above 90 % at
+    η = 0.3. The result was D 27 % (home start) and 16 % (defect start).
+    - Here the defecting checkpoints are *not* past the edge: median sharpness
+      2.6, 10 of 11 below 2/η.
+    - They also earn far more: return 0.99 against 0.61 at home.
+    - The noise inflates the weights to the prior's radius √(P/c) ≈ 17, against
+      6 at the noiseless minimum.
+    - The chain obeys detailed balance (entropy production 0.008 per sampled
+      step, real spectrum) and mixes quickly.
+    - So a second way of losing defection appears at weak priors. Section 9
+      lists the tests that tell its explanations apart.
 - **The step's correction is the Witten potential.** To first order in η, the
   stationary law of the update is
 
@@ -169,9 +188,27 @@ ground state of the Witten Laplacian −T²Δ + W with W = ¼‖∇V‖² − (T
 
   Over a quadratic basin with Hessian H this multiplies the basin's weight by
   e^{−η tr H/4}. This was checked exactly on a 1-D double well: −0.0044 exact
-  against −0.0042 predicted at η = 0.0025. Here, though, the correction is
-  under 1 nat. The defecting basin is lost to the instability ηλ_max > 2, which
-  no finite order of the expansion captures.
+  against −0.0042 predicted at η = 0.0025. In the network this weight
+  correction is under 1 nat.
+- **The edge of stability is a Morse transition of V − ηW.** The same term also
+  changes the curvature. At a minimum of V, ∇‖∇V‖² = 0 and ∇²(¼‖∇V‖²) = ½H².
+  So as T → 0 the minimum is still a critical point of V − ηW, with Hessian
+  H(I − ηH/2), whose eigenvalues λ(1 − ηλ/2) vanish at ηλ = 2.
+  - On a quadratic basin this is exact at every η: the update has stationary
+    variance T/(λ(1 − ηλ/2)) along each eigen-direction, which is the Gibbs law
+    of V − ηW.
+  - So a minimum of V can hold the learner only if it is also a minimum of the
+    Witten-corrected regret. The edge ηλ_max = 2 is where it turns into a
+    saddle.
+  - In the double well, the spread inside the sharp basin follows
+    λ(1 − ηλ/2) to within 10 % up to ηλ ≈ 1.6. That is 4.5 times the continuum
+    value, which predicts no change at all.
+  - The sharp basin's mass drains much faster than the first-order weight
+    factor says: 0.4 % instead of 13 % at ηλ = 1.15. The large steps on its
+    steep walls fling the chain over the barrier.
+
+  Interior defection is a minimum of V. When η κ a > 2 it is a saddle of
+  V − ηW, and the learner cannot stay in it.
 
 ## 6. Two learners
 
@@ -189,7 +226,34 @@ from the edge of stability into the flat cooperative basin. The cycle itself
 replicates on fresh seeds and noise: entropy production 0.033 per step against
 0.037, and at most 0.01 for a reversible null.
 
-*Small-step tests of the two-learner game are in section 9.*
+**Small steps for two learners.** This repeats notebook 16's two-learner game
+with the prior (c = 50, T = 3×10⁻⁴, a = 0.015, S ≈ 9.5) at η = 0.1 instead of
+0.3, for the same diffusion time:
+
+| | η = 0.3 | η = 0.1 |
+|---|---|---|
+| DD (time share after the first quarter) | 55.5 % | 78.8 % (by quarter: 0.04 / 0.56 / 0.88 / 0.95) |
+| CC | 6.1 % | 0 % |
+| one-sided defection | 6.8 % | 0 % |
+| seeds in DD at the end | 5 of 8 | **8 of 8** |
+
+The recorded prediction was DD above 80 % after the first quarter and at least
+6 of 8 seeds in DD at the end. The second part held. The first was missed
+narrowly: 78.8 %, still rising at the end. The direction is unambiguous: with a
+step that can hold the defecting basin, the cooperation and one-sided states of
+the η = 0.3 game disappear.
+
+**The cross-player terms do not matter for stability at DD.** At 10 DD
+checkpoints of the η = 0.3 run:
+- Each player's own sharpness is 4.2–5.8.
+- The linearised *joint* update, cross-player derivatives included, has its
+  largest eigenvalue at 1.01–1.03.
+- That eigenvalue is exactly one player's own most negative curvature (−0.05
+  to −0.09; these are noisy points slightly off the minimum). Its eigenvector
+  lies entirely on that player.
+
+So the stability of mutual defection is decided player by player, by each
+player's own sharpness against its own step.
 
 ## 7. Hypotheses that failed
 
@@ -204,12 +268,14 @@ replicates on fresh seeds and noise: entropy production 0.033 per step against
 | D is lost at exactly 1.1× and 1.25× the critical step 2/S | Onset exact, but at a = 0.03 the learner self-stabilises inside D |
 | The finite step penalises steep regions, ∝ exp[(J − η‖∇J‖²/4)/T] (an early sign error) | The correct first-order law involves the Witten potential and drains *sharp* basins |
 | Late switches are an angular clock on the growing sphere (notebook 15) | Switching rate flat while the norm grows; late switches are label flicker |
+| With a weak prior (c = 5, a = 0.005, ηS ≈ 1.2) the learner keeps defecting above 90 % | D 16–27 %; the defecting states are stable for the step and better paid, so a second mechanism acts at weak priors (section 9) |
+| Two learners at η = 0.1, T = 3×10⁻⁴: DD above 80 % after the first quarter | 78.8 %, rising to 95 % in the last quarter; 8 of 8 seeds DD at the end |
 
 ## 8. Limits and relation to known results
 
 **Limits**
 - One game family: 5×5 grid, horizon 8, PD payoffs.
-- One network width and one prior precision (c = 50).
+- One network width. Prior precisions c = 50 (most runs), 25 and 5.
 - The mechanism is established mainly with one learner against a frozen
   partner.
 - Hessians are evaluated at the endpoints of noiseless runs.
@@ -236,6 +302,18 @@ exploits a cooperator across layouts, representations, decays and step sizes.
 
 ## 9. Pending results
 
-To be filled in as the runs finish: the fresh-seed count, and the two-learner
-small-step tests (prior at T = 3×10⁻⁴ with η = 0.1; T = 10⁻³ with η = 0.05; the
-fixed-norm cycle with η = 0.1).
+Recorded in `parameters.yaml` before the runs, results to be added:
+- **The weak prior (c = 5).**
+  - At η = 0.1: if the loss is not a stability effect, the D share stays within
+    10 points of η = 0.3.
+  - At T = 7×10⁻⁴ and 5×10⁻⁴ with c fixed: if the mix is the Gibbs law with a
+    temperature-independent volume term, the log odds of D grow by 0.39·Δ(1/T)
+    (167 nats at 7×10⁻⁴). Defection should then take over completely.
+- **Unequal step sizes (notebook 19).** Two learners start as mutual defectors
+  with steps (η₁, η₂) and a = 0.01, where 2/S = 0.28. Prediction: with (0.1,
+  0.3) player 1 keeps defecting and player 2 does not, and the mirror image for
+  (0.3, 0.1). Both should defect at (0.1, 0.1) and neither at (0.3, 0.3). At
+  a = 0.003 all four step pairs should give DD.
+- **Two learners, T = 10⁻³ with η = 0.05.** DD should stay absent, because there
+  is no D minimum at a = 0.05.
+- **The fixed-norm cycle with η = 0.1.**
