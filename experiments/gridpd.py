@@ -1327,3 +1327,26 @@ def stability_job(job):
     np.savez_compressed(path / 'final.npz', decays=decays[:, 0].numpy(), theta=w.numpy(), opponent=opp.numpy())
     pd.DataFrame(rows).to_csv(path / 'metrics.csv', index=False)
     return str(path)
+
+
+def prior_eta_path(out, name, T, eta, split):
+    return Path(out) / 'runs' / 'prior' / f'{name}_T{T:g}_eta{eta:g}_{split}'
+
+
+def prior_eta_job(job):
+    """job = (out, name, T, eta, split): `prior_job` (both players learn, noise T, weight decay c T) with learning rate
+    eta, for steps x 0.3 / eta updates, measured and checkpointed at the same diffusion times. At fixed T and c the
+    continuum stationary law (the Witten ground state) is the same at every eta; only the discretisation changes."""
+    out, name, T, eta, split = job
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['prior_scan']
+    seeds = E['seeds'] if split == 'discovery' else E['confirmation_seeds']
+    path = prior_eta_path(out, name, T, eta, split)
+    if (path / 'metrics.csv').exists():
+        return str(path)
+    k = E['learning_rate'] / eta
+    train(game(name, E), seeds, int(round(X['steps'] * k)), eta, path=path, measure_every=int(round(X['measure_every'] * k)),
+          checkpoint_every=int(round(X['checkpoint_every'] * k)), temperature=T, noise_seed=E['noise']['noise_seed'],
+          weight_decay=X['precision'] * T)
+    return str(path)

@@ -324,6 +324,18 @@ experiments:
         0.01: [0.222, 0.249, 0.305, 0.346]    # 0.8, 0.9, 1.1, 1.25 x 2 / 7.22 = 0.277
         0.03: [0.105, 0.118, 0.144, 0.164]    # 0.8, 0.9, 1.1, 1.25 x 2 / 15.26 = 0.131
       # Prediction: D held for the two smaller steps of each decay, lost for the two larger ones.
+    prior_eta:                          # the joint game of prior_scan (both players learn) at a smaller step, same T and prior
+      runs: [[zone_pd_d1, 3.0e-4, 0.1], [zone_pd_d1, 1.0e-3, 0.05]]   # [game, T, eta]; steps x 0.3 / eta
+      # Predictions (before the runs). The single learner at T = 3e-4 holds D 100 % at eta = 0.1 against 55 % at 0.3,
+      # and the D minimum at decay 0.015 has sharpness ~9.5 (interpolated), between 2/0.3 and 2/0.1.
+      # (1) T = 3e-4, eta = 0.1: DD more than 80 % of the time after the first quarter (eta = 0.3: DD 55 %), and at
+      #     least 6 of 8 seeds in DD at the end.
+      # (2) T = 1e-3, eta = 0.05 (eta = 0.3: CC 60 %, NN 34 %, DD 0 %): DD dominates if the D minimum still exists at
+      #     decay 0.05 with sharpness below 2/0.05 = 40 (the stability locator decides), and stays absent otherwise.
+    stability_locator:                  # where does the interior D minimum disappear (Morse), at a small step?
+      game: zone_pd_d1
+      eta: 0.05
+      decays: [0.04, 0.05, 0.06, 0.08]
     conditional_bracket:                # +-10 % around T = 3e-4: the continuum Gibbs law would put the split near 100 % D / 100 % C
       games: [zone_pd_d1]
       temperatures: [2.7e-4, 3.3e-4]
