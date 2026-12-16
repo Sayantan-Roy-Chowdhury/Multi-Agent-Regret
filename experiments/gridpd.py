@@ -1620,3 +1620,27 @@ def prior_steps_job(job):
           measure_every=int(round(X['measure_every'] * k)), checkpoint_every=int(round(X['checkpoint_every'] * k)),
           temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=X['precision'] * T)
     return str(path)
+
+
+def prior_c_path(out, name, T, c, etas, split):
+    """Run folder of the joint prior game with prior precision c and per-player steps."""
+    return Path(out) / 'runs' / 'prior' / f'{name}_T{T:g}_c{c:g}_eta{etas[0]:g}_{etas[1]:g}_{split}'
+
+
+def prior_c_job(job):
+    """job = (out, name, T, c, (eta_1, eta_2), split): both players learn from scratch with noise T, prior N(0, I / c)
+    (weight decay a = c T) and their own steps, for prior_scan.steps x 0.3 / min(eta) updates."""
+    out, name, T, c, etas, split = job
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['prior_scan']
+    seeds = E['seeds'] if split == 'discovery' else E['confirmation_seeds']
+    etas = tuple(float(e) for e in etas)
+    path = prior_c_path(out, name, T, c, etas, split)
+    if (path / 'metrics.csv').exists():
+        return str(path)
+    k = E['learning_rate'] / min(etas)
+    train(game(name, E), seeds, int(round(X['steps'] * k)), etas, path=path,
+          measure_every=int(round(X['measure_every'] * k)), checkpoint_every=int(round(X['checkpoint_every'] * k)),
+          temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=c * T)
+    return str(path)

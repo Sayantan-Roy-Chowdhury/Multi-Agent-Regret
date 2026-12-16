@@ -348,6 +348,19 @@ experiments:
       #     each player has D > 0.5 less than 15 % of the time.
       # (2) (0.15, 0.6): player 1 can hold D in every state, player 2 in none. After the first quarter player 1 has
       #     D > 0.5 more than 70 % of the time and player 2 less than 15 %; DD below 10 %.
+    morse_chicken:                      # two learners where mutual defection has no minimum but exploitation has one
+      game: zone_pd_d1
+      runs: [[3.0e-4, 100, 0.1], [1.0e-3, 30, 0.1]]   # [T, c, eta]: weight decay a = c T = 0.03 in both
+      # Observation before these runs (dd_sharpness, noiseless, seed 0): the mutual-defection minimum vanishes between
+      # a = 0.02 (D 0.76, S 6.0) and 0.025. From the DD start at a = 0.025 the symmetric pair splits (P1 D 0.30, P2 D
+      # 0.80 with sharpness 9.5); at 0.03 both retreat (D 0.28 each). The exploitation minimum exists up to a = 0.04
+      # (S 17.1) and is gone at 0.05. So for 0.025 <= a < 0.045 the regularised regrets have minima for one-sided
+      # defection but none for mutual defection: for learners that can hold exploitation (eta S_exploit < 2; here
+      # 0.1 x 15.3 = 1.5) the PD should play like a game of chicken.
+      # Predictions (before the runs), each run, after the first quarter ("defects" = D share > 0.5):
+      # (1) both players defect less than 10 % of the time (c = 50, T = 3e-4, eta = 0.1, a = 0.015: 78.8 %);
+      # (2) exactly one player defects at least 25 % of the time, and at least 3 times as often as both;
+      # (3) at the end at least 5 of 8 seeds have exactly one defector (a = 0.015: 0 of 8).
     cycle_eta:                          # the fixed-norm cooperation-defection cycle (notebook 15) at a smaller step
       game: zone_pd_d1
       mode: fixed
