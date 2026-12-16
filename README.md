@@ -133,3 +133,21 @@ reuses saved results by default; `--recompute` reruns its sweeps. Run
 `.venv/bin/python experiments/run_repeated_pd_cells.py` to reproduce experiment 13 with recorded outputs, or
 `.venv/bin/python experiments/validate_pd_geometry.py` for independent evaluator/derivative checks.
 Finite-temperature measurements away from minima are labeled **localized energy proxies**, not certified LLCs.
+
+### 14 · Geometry selects punishment, forgiveness, and repair
+
+[Read the causal findings](experiments/14_FINDINGS.md), or open the
+[executed notebook](experiments/14_geometry_selects_behavior.ipynb) /
+[VS Code cells with recorded outputs](experiments/14_geometry_selects_behavior.py).
+Changing cross-history update geometry at identical initial MLP policies changes
+expected recovery from one forced defection from 7.49 to 796 to 57,563 rounds
+at discount .9, over twenty fresh seeds per condition, despite nearly identical
+peaceful play. Exact regret boundaries and source decomposition connect this
+behavior to how cooperation updates alter unvisited punishment responses.
+Patient decoupled agents instead learn selective repair, combining three-round
+recovery with low exploitability. Fixed-coordinate controls, step-size controls,
+fresh seeds, failed follow-up hypotheses, and a
+[prior-art audit](experiments/14_literature_and_theory.md) qualify the conclusion.
+The precise mechanistic combination is a candidate research contribution, not
+a certified claim of novelty. Recompute all runs sequentially on one core with
+`.venv/bin/python experiments/run_deep_pd_experiments.py`.

@@ -1,0 +1,14 @@
+{
+  "status": "passed",
+  "random_profiles": 500,
+  "seed": 9271,
+  "max_advantage_error": 4.707345624410664e-13,
+  "max_value_gap_error": 1.3322676295501878e-13,
+  "max_recovery_relative_error": 2.7144836476093673e-13,
+  "soft_grim_initial_critical_discount": 1.0144927536231885,
+  "reliable_cooperation_critical_discount": 0.9210526315789475,
+  "affinity": [
+    0
+  ],
+  "scope": "Post-hoc idealized exact-policy mechanisms, not fitted MLP endpoints."
+}

@@ -1,0 +1,10 @@
+{
+  "jacobian_error": 4.440892098500626e-16,
+  "ordinary_field_error": 1.6653345369377348e-16,
+  "diagonal_kernel_error": 7.105427357601002e-15,
+  "allD_formula_error": 1.199040866595169e-14,
+  "fixed_coordinate_update_error": 1.0408340855860843e-17,
+  "fixed_metric_min_eigenvalue": 0.35046193030208217,
+  "fixed_metric_max_eigenvalue": 1.8729362272252672,
+  "matched_initial_weights": "exactly identical"
+}

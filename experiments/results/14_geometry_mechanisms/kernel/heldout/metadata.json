@@ -1,0 +1,602 @@
+[
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 100
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 101
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 102
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 103
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 104
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 105
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 106
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 107
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 108
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 109
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 110
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 111
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 112
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 113
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 114
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 115
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 116
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 117
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 118
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.6,
+    "seed": 119
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 100
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 101
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 102
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 103
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 104
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 105
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 106
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 107
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 108
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 109
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 110
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 111
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 112
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 113
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 114
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 115
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 116
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 117
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 118
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 119
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 100
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 101
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 102
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 103
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 104
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 105
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 106
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 107
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 108
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 109
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 110
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 111
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 112
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 113
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 114
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 115
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 116
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 117
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 118
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 119
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 100
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 101
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 102
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 103
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 104
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 105
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 106
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 107
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 108
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 109
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 110
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 111
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 112
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 113
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 114
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 115
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 116
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 117
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 118
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.6,
+    "seed": 119
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 100
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 101
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 102
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 103
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 104
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 105
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 106
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 107
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 108
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 109
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 110
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 111
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 112
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 113
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 114
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 115
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 116
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 117
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 118
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 119
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 100
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 101
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 102
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 103
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 104
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 105
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 106
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 107
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 108
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 109
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 110
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 111
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 112
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 113
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 114
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 115
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 116
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 117
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 118
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 119
+  }
+]

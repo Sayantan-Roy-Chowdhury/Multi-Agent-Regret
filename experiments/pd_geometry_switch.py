@@ -14,10 +14,10 @@ from kernel_mechanism import direction
 OUT=Path(__file__).parent/'results'/'14_geometry_mechanisms'/'switch'
 
 
-def run():
-    OUT.mkdir(parents=True,exist_ok=True)
-    switches=[0,25,50,100,200,500,3000,30000]
-    meta=[dict(switch=s,seed=k) for s in switches for k in range(6)]
+def run(seeds=range(6),switches=(0,25,50,100,200,500,3000,30000),out_dir=None):
+    out=Path(out_dir) if out_dir is not None else OUT
+    out.mkdir(parents=True,exist_ok=True)
+    meta=[dict(switch=s,seed=k) for s in switches for k in seeds]
     w=torch.stack([init(m['seed'],'reciprocal') for m in meta])
     sw=torch.tensor([m['switch'] for m in meta]);rows=[];tic=time.time()
     for step in range(30001):
@@ -32,11 +32,11 @@ def run():
         update=direction(w,.9,rho)[0]
         w=(w+.03*update).detach()
         if step%5000==0:print('switch',step,round(time.time()-tic,1),flush=True)
-    df=pd.DataFrame(rows);df.to_csv(OUT/'training.csv',index=False)
-    np.savez_compressed(OUT/'final_weights.npz',theta=w.numpy())
+    df=pd.DataFrame(rows);df.to_csv(out/'training.csv',index=False)
+    np.savez_compressed(out/'final_weights.npz',theta=w.numpy())
     summary=df[df.step==30000].groupby('switch').agg(cc_mean=('cc','mean'),regret_mean=('nashconv','mean'),regret_max=('nashconv','max'),vulnerable=('nashconv',lambda x:int((x>.01).sum())))
-    summary.to_csv(OUT/'summary.csv')
-    (OUT/'config.json').write_text(json.dumps(dict(discount=.9,eta=.03,steps=30000,seeds=list(range(6)),switches=switches,
+    summary.to_csv(out/'summary.csv')
+    (out/'config.json').write_text(json.dumps(dict(discount=.9,eta=.03,steps=30000,seeds=list(seeds),switches=list(switches),
             rho_before=1,rho_after=0,metadata=meta,threads=1,affinity=sorted(os.sched_getaffinity(0))),indent=2))
     print(summary.to_string());return df
 

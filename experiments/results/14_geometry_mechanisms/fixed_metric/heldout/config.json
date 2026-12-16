@@ -1,0 +1,311 @@
+{
+  "steps": 30000,
+  "eta": 0.03,
+  "metadata": [
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 100
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 101
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 102
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 103
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 104
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 105
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 106
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 107
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 108
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 109
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 110
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 111
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 112
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 113
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 114
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 115
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 116
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 117
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 118
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 119
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 100
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 101
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 102
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 103
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 104
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 105
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 106
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 107
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 108
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 109
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 110
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 111
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 112
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 113
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 114
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 115
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 116
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 117
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 118
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 119
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 100
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 101
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 102
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 103
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 104
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 105
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 106
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 107
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 108
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 109
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 110
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 111
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 112
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 113
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 114
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 115
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 116
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 117
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 118
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 119
+    }
+  ],
+  "affinity": [
+    3
+  ],
+  "threads": 1,
+  "description": "Fixed invertible parameter-coordinate control; identical initial MLPs."
+}

@@ -1,0 +1,6 @@
+{
+  "jacobian_error": 4.440892098500626e-16,
+  "ordinary_field_error": 1.6653345369377348e-16,
+  "diagonal_kernel_error": 7.105427357601002e-15,
+  "allD_formula_error": 1.199040866595169e-14
+}

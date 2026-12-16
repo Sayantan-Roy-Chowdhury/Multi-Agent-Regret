@@ -1,0 +1,20 @@
+{
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:16:10) [GCC 11.2.0]",
+  "source_sha256": {
+    "kernel_mechanism.py": "e6e1ec61ca4363ca1a826aecace88e67e8edc1abf6d12ffa9f7297a580a9523e",
+    "fixed_metric_pd.py": "cc65fba8e60a2e9ca8d49c1f9601cfc9e20f63f84a271df69b7ca7f01abb7d34",
+    "pd_geometry_switch.py": "64bfd06836415a7ecaf7db23b30b0f8bf77e3e9af62a405c4110d902b51a25ea",
+    "neutral_manifold.py": "fd672636ce0a7b4d1985a8c0244d645d0603b20fce65f9dbb4847d6afb6c88bb",
+    "repair_theory.py": "450473fd3ec973724999dd9baba8b0319869902ea49a82f30ded40b8744c8035",
+    "geometry_mechanisms_analysis.py": "d9fb1b38bd61e921202eb1cd17415c4299ab2486ef5ad7b886d0eaeae0facd87",
+    "run_deep_pd_experiments.py": "5f4e65f07aac48da5ebe5e23efac2899677b9b3631063f49e85ff5e6ea583891",
+    "build_deep_pd_notebook.py": "62e000a0157995249453aca28cdff5840438298a7d5d996578b9d52316d48f82",
+    "14_geometry_selects_behavior.py": "27c07efb6f4dc25f2c6d0cdf9efd370eca9a9613c7e617a72b58d1ea0e594f1b"
+  },
+  "executed_cells": 10,
+  "embedded_figures": 3,
+  "code_notebook_AST_match": true,
+  "training_run_count_including_paired_controls_and_repeated_baselines": 534,
+  "seeds_note": "Discovery0-5, main heldout100-119; smaller phase sweep0-2; controls are paired, not534 independent seeds.",
+  "runtime_note": "At most4 concurrent CPU cores in original execution, one numerical thread per worker. Full reproduction runner uses one core."
+}

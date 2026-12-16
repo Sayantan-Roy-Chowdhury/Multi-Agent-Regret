@@ -274,3 +274,81 @@ the memory-one best-response literature, and forward/backward citations of the
 sanction-forgetting and kernel-interference papers. The candidate contribution
 should be phrased at the level of the measured mechanism, controlled intervention,
 and predictive boundary, with the preceding work explicitly credited.
+
+## Post-hoc mechanism: reliable cooperation can create the incentive to repair
+
+The learned long-horizon decoupled policies distinguish histories: cooperation
+after being exploited stays low, whereas cooperation after DD rises. To understand
+how a repair incentive can appear during learning, first consider the simpler
+symmetric two-level policy with cooperation probability a after CC and b after
+every other joint outcome. Let V_good and V_bad be unnormalized discounted
+continuation values. Since next-round CC has probability a² or b²,
+
+\[
+V_{\rm good}-V_{\rm bad}
+=\frac{3a-a^2-3b+b^2}{1-\delta(a^2-b^2)}.
+\]
+
+After a non-CC history, the conditional advantage of choosing C instead of D is
+
+\[
+A_{\rm bad}=-(1+b)
++\frac{\delta b(3a-a^2-3b+b^2)}{1-\delta(a^2-b^2)}.
+\]
+
+Its sign has the especially simple criterion
+
+\[
+\boxed{A_{\rm bad}>0
+\iff \delta(a^2+3ab-4b^2)>1+b.}
+\]
+
+At a=.95 and b=.05, the critical discount is 1.01449, so conditional repair is
+disfavored for every valid discount. As a approaches1, the threshold becomes
+
+\[
+\delta>\frac{1+b}{1+3b-4b^2}.
+\]
+
+For b=.05 this is delta>.921053: a sufficiently reliable cooperative continuation
+can reverse the repair advantage at delta=.98, but not at delta=.9. This explains
+why an initially negative DD gradient need not predict the eventual behavior.
+At **exact** a=1, ordinary self-play never visits DD and its on-policy gradient is
+zero regardless of this conditional advantage. The formula describes incentives
+conditional on visiting the bad history and the limiting sign near cooperation,
+not a nonzero gradient on an unreachable history.
+
+This two-level model is an explanatory idealization: after learning the MLPs need
+not have equal probabilities at DD and CD/DC. It does not analytically determine
+the entire training trajectory or prove a universal discount bifurcation.
+
+## Post-hoc mechanism: selective DD forgiveness removes a quadratic repair bottleneck
+
+Now take exact symmetric memory-one policies whose four conditional probabilities
+after CC,CD,DC,DD are `[1,0,0,y]`. After a forced CD or DC outcome, both players
+defect once, entering DD. From DD they reach CC only when both cooperate, with
+probability y². An asymmetric attempt returns to DD one round later. Thus
+
+\[
+H_{DD}=1+(1-y)^2H_{DD}+2y(1-y)(1+H_{DD}),
+\]
+
+and the first-CC recovery time after the forced asymmetric outcome is
+
+\[
+\boxed{H(y)=1+H_{DD}=\frac1{y^2}+\frac2y-1.}
+\]
+
+This is an **undiscounted first-passage statistic of frozen policies**, distinct
+from discounted return or welfare. The inverse-square term captures a coordination
+bottleneck: both players must attempt repair together. At y=.035, H=872.47 rounds;
+at y=.82, H=2.926 rounds. These are illustrative values near the learned means,
+not exact fits to heterogeneous MLP endpoints with nonzero CD/DC probabilities.
+
+Both controls are implemented in `repair_theory.py`. Calling `run(out)` returns
+`advantages`, `repair`, and `summary`, and writes every check and table under
+`results/14_geometry_mechanisms/repair_theory/` by default. Across 500 random
+two-level policies, the conditional-advantage formula agrees with independent
+four-state value solves within **4.71e-13**. The recovery formula agrees with
+independent transient-chain solves within **2.72e-13 relative error** on the
+reported y grid. These checks used one CPU core and one numerical thread.

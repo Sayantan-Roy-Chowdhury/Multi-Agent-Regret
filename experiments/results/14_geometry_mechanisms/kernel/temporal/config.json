@@ -1,0 +1,31 @@
+{
+  "steps": 30000,
+  "eta": 0.03,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "discounts": [
+    0.9
+  ],
+  "rhos": [
+    -0.2,
+    0.0,
+    1.0
+  ],
+  "normalization": "raw normalized-discounted stage payoff",
+  "validation": {
+    "jacobian_error": 4.440892098500626e-16,
+    "ordinary_field_error": 1.6653345369377348e-16,
+    "diagonal_kernel_error": 7.105427357601002e-15
+  },
+  "cpu_affinity": [
+    1
+  ],
+  "threads": 1,
+  "record_every": 100
+}

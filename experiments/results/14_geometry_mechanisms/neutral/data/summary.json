@@ -1,0 +1,28 @@
+{
+  "discount": 0.9,
+  "deterministic_profiles": 64,
+  "locally_stable": 9,
+  "locally_stable_exploitable": 5,
+  "formula_profiles": 9595,
+  "formula_error": 1.2878587085651816e-14,
+  "forgiveness_threshold": 0.8888888888888888,
+  "nashconv_right_slope_fd": 1.9999990001906554,
+  "nashconv_left_slope_fd": 0.0,
+  "slope_fd_step": 1e-06,
+  "nashconv_right_slope_exact": 2.0,
+  "isolated_defection_value": 2.6315789473684212,
+  "allD_value_at_b1": 3.1052631578947367,
+  "direct_path_min": 2.842792398760888,
+  "direct_path_min_t": 0.196,
+  "flat_detour_min": 2.9999999999999947,
+  "phase_profiles": 6561,
+  "stable_exploitable_phase_count": 399,
+  "general_formula_profiles": 26244,
+  "general_formula_max_error": 2.398081733190338e-14,
+  "numpy": "2.3.5",
+  "torch": "2.15.0+cpu",
+  "threads": 1,
+  "affinity": [
+    2
+  ]
+}

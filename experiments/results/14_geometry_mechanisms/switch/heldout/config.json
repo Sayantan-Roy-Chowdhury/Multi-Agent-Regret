@@ -1,0 +1,361 @@
+{
+  "discount": 0.9,
+  "eta": 0.03,
+  "steps": 30000,
+  "seeds": [
+    100,
+    101,
+    102,
+    103,
+    104,
+    105,
+    106,
+    107,
+    108,
+    109,
+    110,
+    111,
+    112,
+    113,
+    114,
+    115,
+    116,
+    117,
+    118,
+    119
+  ],
+  "switches": [
+    0,
+    50,
+    200,
+    3000
+  ],
+  "rho_before": 1,
+  "rho_after": 0,
+  "metadata": [
+    {
+      "switch": 0,
+      "seed": 100
+    },
+    {
+      "switch": 0,
+      "seed": 101
+    },
+    {
+      "switch": 0,
+      "seed": 102
+    },
+    {
+      "switch": 0,
+      "seed": 103
+    },
+    {
+      "switch": 0,
+      "seed": 104
+    },
+    {
+      "switch": 0,
+      "seed": 105
+    },
+    {
+      "switch": 0,
+      "seed": 106
+    },
+    {
+      "switch": 0,
+      "seed": 107
+    },
+    {
+      "switch": 0,
+      "seed": 108
+    },
+    {
+      "switch": 0,
+      "seed": 109
+    },
+    {
+      "switch": 0,
+      "seed": 110
+    },
+    {
+      "switch": 0,
+      "seed": 111
+    },
+    {
+      "switch": 0,
+      "seed": 112
+    },
+    {
+      "switch": 0,
+      "seed": 113
+    },
+    {
+      "switch": 0,
+      "seed": 114
+    },
+    {
+      "switch": 0,
+      "seed": 115
+    },
+    {
+      "switch": 0,
+      "seed": 116
+    },
+    {
+      "switch": 0,
+      "seed": 117
+    },
+    {
+      "switch": 0,
+      "seed": 118
+    },
+    {
+      "switch": 0,
+      "seed": 119
+    },
+    {
+      "switch": 50,
+      "seed": 100
+    },
+    {
+      "switch": 50,
+      "seed": 101
+    },
+    {
+      "switch": 50,
+      "seed": 102
+    },
+    {
+      "switch": 50,
+      "seed": 103
+    },
+    {
+      "switch": 50,
+      "seed": 104
+    },
+    {
+      "switch": 50,
+      "seed": 105
+    },
+    {
+      "switch": 50,
+      "seed": 106
+    },
+    {
+      "switch": 50,
+      "seed": 107
+    },
+    {
+      "switch": 50,
+      "seed": 108
+    },
+    {
+      "switch": 50,
+      "seed": 109
+    },
+    {
+      "switch": 50,
+      "seed": 110
+    },
+    {
+      "switch": 50,
+      "seed": 111
+    },
+    {
+      "switch": 50,
+      "seed": 112
+    },
+    {
+      "switch": 50,
+      "seed": 113
+    },
+    {
+      "switch": 50,
+      "seed": 114
+    },
+    {
+      "switch": 50,
+      "seed": 115
+    },
+    {
+      "switch": 50,
+      "seed": 116
+    },
+    {
+      "switch": 50,
+      "seed": 117
+    },
+    {
+      "switch": 50,
+      "seed": 118
+    },
+    {
+      "switch": 50,
+      "seed": 119
+    },
+    {
+      "switch": 200,
+      "seed": 100
+    },
+    {
+      "switch": 200,
+      "seed": 101
+    },
+    {
+      "switch": 200,
+      "seed": 102
+    },
+    {
+      "switch": 200,
+      "seed": 103
+    },
+    {
+      "switch": 200,
+      "seed": 104
+    },
+    {
+      "switch": 200,
+      "seed": 105
+    },
+    {
+      "switch": 200,
+      "seed": 106
+    },
+    {
+      "switch": 200,
+      "seed": 107
+    },
+    {
+      "switch": 200,
+      "seed": 108
+    },
+    {
+      "switch": 200,
+      "seed": 109
+    },
+    {
+      "switch": 200,
+      "seed": 110
+    },
+    {
+      "switch": 200,
+      "seed": 111
+    },
+    {
+      "switch": 200,
+      "seed": 112
+    },
+    {
+      "switch": 200,
+      "seed": 113
+    },
+    {
+      "switch": 200,
+      "seed": 114
+    },
+    {
+      "switch": 200,
+      "seed": 115
+    },
+    {
+      "switch": 200,
+      "seed": 116
+    },
+    {
+      "switch": 200,
+      "seed": 117
+    },
+    {
+      "switch": 200,
+      "seed": 118
+    },
+    {
+      "switch": 200,
+      "seed": 119
+    },
+    {
+      "switch": 3000,
+      "seed": 100
+    },
+    {
+      "switch": 3000,
+      "seed": 101
+    },
+    {
+      "switch": 3000,
+      "seed": 102
+    },
+    {
+      "switch": 3000,
+      "seed": 103
+    },
+    {
+      "switch": 3000,
+      "seed": 104
+    },
+    {
+      "switch": 3000,
+      "seed": 105
+    },
+    {
+      "switch": 3000,
+      "seed": 106
+    },
+    {
+      "switch": 3000,
+      "seed": 107
+    },
+    {
+      "switch": 3000,
+      "seed": 108
+    },
+    {
+      "switch": 3000,
+      "seed": 109
+    },
+    {
+      "switch": 3000,
+      "seed": 110
+    },
+    {
+      "switch": 3000,
+      "seed": 111
+    },
+    {
+      "switch": 3000,
+      "seed": 112
+    },
+    {
+      "switch": 3000,
+      "seed": 113
+    },
+    {
+      "switch": 3000,
+      "seed": 114
+    },
+    {
+      "switch": 3000,
+      "seed": 115
+    },
+    {
+      "switch": 3000,
+      "seed": 116
+    },
+    {
+      "switch": 3000,
+      "seed": 117
+    },
+    {
+      "switch": 3000,
+      "seed": 118
+    },
+    {
+      "switch": 3000,
+      "seed": 119
+    }
+  ],
+  "threads": 1,
+  "affinity": [
+    0
+  ]
+}

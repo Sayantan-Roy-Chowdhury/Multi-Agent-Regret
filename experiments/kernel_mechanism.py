@@ -91,13 +91,17 @@ def shock_response(out_dir=OUT):
     q=trans[:,1:,1:]
     h=torch.linalg.solve(torch.eye(3)-delta[:,None,None]*q,delta[:,None]*trans[:,1:,0])
     mean_time=torch.linalg.solve(torch.eye(3)-q,torch.ones(len(meta),3))
+    transient_radius=torch.linalg.eigvals(q).abs().max(-1).values.real
+    escape_gap=1-transient_radius
     occs=(1-delta[:,None,None])*torch.linalg.inv(torch.eye(4)-delta[:,None,None]*trans)
     _,_,r,occ=metrics(w,delta)
     assert h.min()>=-1e-10 and h.max()<=1+1e-10 and mean_time.min()>=0
     rows=[]
     for k,m in enumerate(meta):
         rows.append(dict(**m,cc=float(occ[k,0]),nashconv=float(r[k].sum()),discounted_recovery=float(h[k,:2].mean()),
-                         mean_rounds_to_recover=float(mean_time[k,:2].mean()),shock_CC_occupancy=float(occs[k,1:3,0].mean())))
+                         mean_rounds_to_recover=float(mean_time[k,:2].mean()),shock_CC_occupancy=float(occs[k,1:3,0].mean()),
+                         transient_spectral_radius=float(transient_radius[k]),escape_spectral_gap=float(escape_gap[k]),
+                         gap_times_mean_recovery=float(escape_gap[k]*mean_time[k,:2].mean())))
     df=pd.DataFrame(rows);df.to_csv(base/'shock_response.csv',index=False)
     return df
 
@@ -114,6 +118,72 @@ def transfer_summary(out_dir=OUT):
                              from_initial_CC=c[n,player,:2].sum(),from_other_histories=c[n,player,2:].sum(),
                              discretization_residual=actual-c[n,player].sum()))
     df=pd.DataFrame(rows);df.to_csv(base/'transfer_summary.csv',index=False);return df
+
+
+def analyze(out_dir=OUT):
+    """Refresh exact behavioral responses and local two-coordinate geometry."""
+    base=Path(out_dir);meta=json.loads((base/'metadata.json').read_text())
+    config=json.loads((base/'config.json').read_text());saved=np.load(base/'checkpoints.npz')
+    data=pd.read_csv(base/'training.csv');rows=[]
+    for step in saved.files:
+        w=torch.tensor(saved[step]);z,jac=logits_and_jac(w);prob=z.sigmoid();k=jac@jac.transpose(-1,-2)
+        indices=data.index[data.step==int(step)]
+        assert len(indices)==len(meta)
+        for n,m in enumerate(meta):
+            idx=indices[n]
+            for player,state in [(0,2),(1,3)]:
+                matrix=m['rho']*k[n,player]+(1-m['rho'])*torch.diag(k[n,player].diagonal())
+                # Correct legacy onpath columns for target initial/CC coordinates;
+                # all off-path columns and integrated attribution were already exact.
+                g=torch.tensor([data.loc[idx,f'g{player+1}_s{s}'] for s in range(5)])
+                for target in range(5):
+                    data.loc[idx,f'onpath_transfer{player+1}_s{target}']=float((matrix[target,:2]*g[:2]).sum())
+                if int(step) not in [0,config['steps']]:continue
+                select=[state,4];local=matrix[select][:,select]
+                sens=prob[n,player,select]*(1-prob[n,player,select]);pg=sens[:,None]*local*sens[None,:]
+                eigenvalues,eigenvectors=torch.linalg.eigh(local)
+                together=torch.tensor([1.,1.]);selective=torch.tensor([-1.,1.])
+                rows.append(dict(**m,step=int(step),player=player+1,x=float(prob[n,player,state]),y=float(prob[n,player,4]),
+                    logit_correlation=float(local[0,1]/torch.sqrt(local[0,0]*local[1,1])),
+                    largest_eigenvalue=float(eigenvalues[1]),smallest_eigenvalue=float(eigenvalues[0]),
+                    eigenvector_x=float(eigenvectors[0,1]),eigenvector_y=float(eigenvectors[1,1]),
+                    together_mobility=float(together@pg@together/2),selective_mobility=float(selective@pg@selective/2)))
+    data.to_csv(base/'training.csv',index=False)
+    geometry=pd.DataFrame(rows);geometry.to_csv(base/'punishment_repair_geometry.csv',index=False)
+    crossings=pd.read_csv(base/'threat_crossings.csv')
+    crossings['crossing_definition']='allD_return_exceeds_cooperative_benchmark_3'
+    crossings.to_csv(base/'threat_crossings.csv',index=False)
+    shock=shock_response(base);transfer=transfer_summary(base)
+    return geometry,shock,transfer
+
+
+def figures(out_dir=OUT):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    base=Path(out_dir);data=pd.read_csv(base/'training.csv')
+    temporal=base/'temporal'/'training.csv'
+    fine=pd.read_csv(temporal) if temporal.exists() else data
+    fig,axes=plt.subplots(1,3,figsize=(14,4),layout='constrained')
+    palette={-.2:'#2ca02c',0.:'#1f77b4',.5:'#9467bd',1.:'#d62728'}
+    for ax,delta,seed in [(axes[0],.9,2),(axes[1],.98,0)]:
+        d=(fine if delta==.9 else data)
+        for rho,g in d[(d.discount==delta)&(d.seed==seed)].groupby('rho'):
+            g=g.sort_values('step')
+            ax.plot(g.p1_s2,g.p1_s4,'.-',ms=2,lw=1.2,color=palette[rho],label=f'coupling {rho:g}')
+            ax.scatter(g.p1_s2.iloc[-1],g.p1_s4.iloc[-1],s=40,color=palette[rho])
+        grid=np.linspace(0,1,100);boundary=2-1/delta-grid
+        ax.plot(grid,boundary,'k--',lw=.9,label='All-D = ideal CC')
+        ax.set(xlim=(0,1),ylim=(0,1),xlabel='Cooperate after being exploited (x)',ylabel='Cooperate after mutual defection (y)',title=f'Discount {delta}, seed {seed}, player 1')
+        ax.legend(fontsize=7)
+    held=pd.read_csv(base/'heldout'/'shock_response.csv')
+    if (base/'negative_heldout'/'shock_response.csv').exists():
+        held=pd.concat([held,pd.read_csv(base/'negative_heldout'/'shock_response.csv')],ignore_index=True)
+    for (rho,delta),g in held.groupby(['rho','discount']):
+        axes[2].scatter(g.mean_rounds_to_recover,g.nashconv,s=25,alpha=.7,color=palette[rho],marker={.6:'s',.9:'o',.98:'^'}[delta],label=f'rho={rho:g}, delta={delta}')
+    axes[2].set(xscale='log',yscale='log',xlabel='Expected rounds to repair one forced defection',ylabel='Exact NashConv',title='Held-out behavior after an accident')
+    axes[2].legend(fontsize=6)
+    fig.savefig(base/'behavioral_geometry.png',dpi=170);plt.close(fig)
 
 
 def run(steps=30000,eta=.03,seeds=range(6),discounts=(.6,.9,.98),rhos=(0.,.5,1.),out_dir=None,record_every=None):
@@ -150,6 +220,8 @@ def run(steps=30000,eta=.03,seeds=range(6),discounts=(.6,.9,.98),rhos=(0.,.5,1.)
             for n,player in new_cross.nonzero().tolist():
                 crossing_rows.append(dict(**meta[n],opponent_player=player+1,step=step,learning_time=eta*step,
                     allD_return=float(alld_return[n,player]),cc=float(oo[n,0]),nashconv=float(rr[n].sum()),
+                    crossing_definition='allD_return_exceeds_cooperative_benchmark_3',
+                    deviator_current_return=float(jj[n,1-player]),actual_allD_gain=float(alld_return[n,player]-jj[n,1-player]),
                     geometric_score=float(margin[n,player]),score_rate=float(source_transfer[n,player].sum()),
                     rate_from_initial_CC=float(source_transfer[n,player,:2].sum()),rate_from_other_histories=float(source_transfer[n,player,2:].sum()),
                     integrated_from_initial_CC=float(threat_integral[n,player,:2].sum()),integrated_from_other_histories=float(threat_integral[n,player,2:].sum())))
@@ -169,9 +241,10 @@ def run(steps=30000,eta=.03,seeds=range(6),discounts=(.6,.9,.98),rhos=(0.,.5,1.)
                         base[f'p{player+1}_s{state}']=float(z[n,player,state].sigmoid())
                         base[f'g{player+1}_s{state}']=float(g[n,player,state])
                         base[f'dz{player+1}_s{state}']=float(target[n,player,state])
-                        base[f'onpath_transfer{player+1}_s{state}']=float((k[n,player,state,:2]*g[n,player,:2]).sum()*m['rho'])
+                        base[f'onpath_transfer{player+1}_s{state}']=float((keff[n,player,state,:2]*g[n,player,:2]).sum())
                 rows.append(base)
-            print('step',step,'seconds',round(time.time()-tic,2),flush=True)
+            if record_every is None or step % 1000 == 0:
+                print('step',step,'seconds',round(time.time()-tic,2),flush=True)
         if step==steps:break
         integral+=eta*keff*g[...,None,:]
         threat_integral+=eta*source_transfer
@@ -180,7 +253,12 @@ def run(steps=30000,eta=.03,seeds=range(6),discounts=(.6,.9,.98),rhos=(0.,.5,1.)
     data=pd.DataFrame(rows);data.to_csv(out/'training.csv',index=False)
     np.savez_compressed(out/'checkpoints.npz',**snapshots)
     np.savez_compressed(out/'integrated_transfer.npz',contribution=integral.numpy(),threat_contribution=threat_integral.numpy(),initial=wstart.numpy(),final=w.numpy())
-    pd.DataFrame(crossing_rows).to_csv(out/'threat_crossings.csv',index=False)
+    crossing_table=pd.DataFrame(crossing_rows)
+    if crossing_table.empty:
+        crossing_table=pd.DataFrame(columns=['rho','discount','seed','opponent_player','step','learning_time',
+            'allD_return','cc','nashconv','crossing_definition','geometric_score','score_rate',
+            'rate_from_initial_CC','rate_from_other_histories','integrated_from_initial_CC','integrated_from_other_histories'])
+    crossing_table.to_csv(out/'threat_crossings.csv',index=False)
     (out/'metadata.json').write_text(json.dumps(meta,indent=2))
     final=data[data.step==steps]
     summary=final.groupby(['rho','discount']).agg(cc_mean=('cc','mean'),cooperative=('cc',lambda x:int((x>.8).sum())),

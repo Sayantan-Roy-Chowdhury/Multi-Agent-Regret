@@ -1,0 +1,332 @@
+[
+  {
+    "rho": 0.0,
+    "discount": 0.75,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.75,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.75,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.8,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.8,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.8,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.85,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.85,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.85,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.9,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.92,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.92,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.92,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.94,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.94,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.94,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.95,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.95,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.95,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.96,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.96,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.96,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.97,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.97,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.97,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.98,
+    "seed": 2
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.99,
+    "seed": 0
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.99,
+    "seed": 1
+  },
+  {
+    "rho": 0.0,
+    "discount": 0.99,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.75,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.75,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.75,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.8,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.8,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.8,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.85,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.85,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.85,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.9,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.92,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.92,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.92,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.94,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.94,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.94,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.95,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.95,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.95,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.96,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.96,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.96,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.97,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.97,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.97,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.98,
+    "seed": 2
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.99,
+    "seed": 0
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.99,
+    "seed": 1
+  },
+  {
+    "rho": 1.0,
+    "discount": 0.99,
+    "seed": 2
+  }
+]

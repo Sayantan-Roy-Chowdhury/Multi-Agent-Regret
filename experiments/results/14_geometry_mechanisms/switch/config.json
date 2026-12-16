@@ -1,0 +1,223 @@
+{
+  "discount": 0.9,
+  "eta": 0.03,
+  "steps": 30000,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "switches": [
+    0,
+    25,
+    50,
+    100,
+    200,
+    500,
+    3000,
+    30000
+  ],
+  "rho_before": 1,
+  "rho_after": 0,
+  "metadata": [
+    {
+      "switch": 0,
+      "seed": 0
+    },
+    {
+      "switch": 0,
+      "seed": 1
+    },
+    {
+      "switch": 0,
+      "seed": 2
+    },
+    {
+      "switch": 0,
+      "seed": 3
+    },
+    {
+      "switch": 0,
+      "seed": 4
+    },
+    {
+      "switch": 0,
+      "seed": 5
+    },
+    {
+      "switch": 25,
+      "seed": 0
+    },
+    {
+      "switch": 25,
+      "seed": 1
+    },
+    {
+      "switch": 25,
+      "seed": 2
+    },
+    {
+      "switch": 25,
+      "seed": 3
+    },
+    {
+      "switch": 25,
+      "seed": 4
+    },
+    {
+      "switch": 25,
+      "seed": 5
+    },
+    {
+      "switch": 50,
+      "seed": 0
+    },
+    {
+      "switch": 50,
+      "seed": 1
+    },
+    {
+      "switch": 50,
+      "seed": 2
+    },
+    {
+      "switch": 50,
+      "seed": 3
+    },
+    {
+      "switch": 50,
+      "seed": 4
+    },
+    {
+      "switch": 50,
+      "seed": 5
+    },
+    {
+      "switch": 100,
+      "seed": 0
+    },
+    {
+      "switch": 100,
+      "seed": 1
+    },
+    {
+      "switch": 100,
+      "seed": 2
+    },
+    {
+      "switch": 100,
+      "seed": 3
+    },
+    {
+      "switch": 100,
+      "seed": 4
+    },
+    {
+      "switch": 100,
+      "seed": 5
+    },
+    {
+      "switch": 200,
+      "seed": 0
+    },
+    {
+      "switch": 200,
+      "seed": 1
+    },
+    {
+      "switch": 200,
+      "seed": 2
+    },
+    {
+      "switch": 200,
+      "seed": 3
+    },
+    {
+      "switch": 200,
+      "seed": 4
+    },
+    {
+      "switch": 200,
+      "seed": 5
+    },
+    {
+      "switch": 500,
+      "seed": 0
+    },
+    {
+      "switch": 500,
+      "seed": 1
+    },
+    {
+      "switch": 500,
+      "seed": 2
+    },
+    {
+      "switch": 500,
+      "seed": 3
+    },
+    {
+      "switch": 500,
+      "seed": 4
+    },
+    {
+      "switch": 500,
+      "seed": 5
+    },
+    {
+      "switch": 3000,
+      "seed": 0
+    },
+    {
+      "switch": 3000,
+      "seed": 1
+    },
+    {
+      "switch": 3000,
+      "seed": 2
+    },
+    {
+      "switch": 3000,
+      "seed": 3
+    },
+    {
+      "switch": 3000,
+      "seed": 4
+    },
+    {
+      "switch": 3000,
+      "seed": 5
+    },
+    {
+      "switch": 30000,
+      "seed": 0
+    },
+    {
+      "switch": 30000,
+      "seed": 1
+    },
+    {
+      "switch": 30000,
+      "seed": 2
+    },
+    {
+      "switch": 30000,
+      "seed": 3
+    },
+    {
+      "switch": 30000,
+      "seed": 4
+    },
+    {
+      "switch": 30000,
+      "seed": 5
+    }
+  ],
+  "threads": 1,
+  "affinity": [
+    0
+  ]
+}
