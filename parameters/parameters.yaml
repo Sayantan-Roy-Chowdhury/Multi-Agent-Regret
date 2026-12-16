@@ -361,7 +361,8 @@ experiments:
       # stability one. Prediction from that explanation: at c = 5 a smaller step does NOT restore D (eta = 0.1 D share
       # within 10 points of eta = 0.3, both starts).
       # Results for c = 25 (T = 1e-3, a = 0.025): eta = 0.1 -> D share 1.00 in the second half from both starts (8 / 8
-      # chains each), return 0.95: CORRECT. eta = 0.3, home start -> D share 0.42 with 88 switches per chain: CORRECT.
+      # chains each), return 0.95: CORRECT. eta = 0.3 -> D share 0.42 (home) / 0.44 (defect) with 88 / 101 switches per
+      # chain: CORRECT.
       # c = 5, eta = 0.3, defect start -> D share 0.16: the c = 5 prediction fails from both starts.
     conditional_prior_extra:
       runs: [[5, 0.1]]
@@ -382,6 +383,18 @@ experiments:
       #   exploits the large-step one); (0.3, 0.1) -> the mirror image, at least 6 of 8; (0.1, 0.1) -> both defect,
       #   at least 6 of 8; (0.3, 0.3) -> neither defects, at least 6 of 8.
       # a = 0.003: both defect in all four step pairs, at least 6 of 8 seeds each (nothing is past the edge).
+      # Result of the step test at c = 5: eta = 0.1 -> D share 0.96 (home) and 0.98 (defect), 8 / 8 chains each, at the
+      # same radius (|theta| ~ 17). The entropic explanation's prediction FAILED: the step does matter at c = 5, although
+      # the defecting checkpoints at eta = 0.3 have median sharpness 2.6 (eta S ~ 0.8).
+      # Two explanations, with predictions recorded before measuring (checkpoints of the four c = 5 runs):
+      # (a) edge of stability along the defecting valley: at radius 17 the valley's sharpness varies, and eta = 0.3 is
+      #     ejected wherever it exceeds 6.7. Prediction: at least 25 % of the defecting checkpoints of the eta = 0.1 runs
+      #     have S > 6.7, against at most 10 % of those of the eta = 0.3 runs.
+      # (b) the first-order Witten weight exp(-eta tr H / 4) (tr H = Laplacian of V, the zero-point term of the Witten
+      #     potential): the log odds of D fell by log(24 / 0.4) = 4.1 (home) to log(49 / 0.2) = 5.5 (defect) between eta =
+      #     0.1 and 0.3. If that is (0.3 - 0.1) x (tr H_D - tr H_C) / 4, then tr H_D - tr H_C = 80-110. Prediction: the
+      #     median Hutchinson trace of the Hessian of V is 80-110 higher at defecting than at cooperating checkpoints.
+      #     If the difference is under 30, (b) is rejected.
     conditional_temperature:            # is the weak-prior loss of D an equilibrium (Gibbs) effect?
       game: zone_pd_d1
       c: 5

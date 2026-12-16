@@ -167,7 +167,8 @@ ground state of the Witten Laplacian −T²Δ + W with W = ¼‖∇V‖² − (T
   - **c = 25 (a = 0.025, S ≈ 13.5): both predictions held.**
     - η = 0.1 (ηS ≈ 1.35): D 100 % in every chain from both starts, return
       0.95.
-    - η = 0.3 (ηS ≈ 4): D 42 %, with 88 switches per chain.
+    - η = 0.3 (ηS ≈ 4): D 42 % (home start) and 44 % (defect start), with 88
+      and 101 switches per chain.
     - The defecting checkpoints of the η = 0.3 run have median sharpness 12.6,
       far past the edge.
   - **c = 5 (a = 0.005, S ≈ 4): the prediction failed.** It said D above 90 % at
