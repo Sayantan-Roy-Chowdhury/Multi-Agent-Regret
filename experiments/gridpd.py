@@ -1467,3 +1467,33 @@ def joint_update_spectrum(game, th1, th2, a, etas, k=4, tol=1e-6):
     op = LinearOperator((2 * P, 2 * P), matvec=mt, dtype=np.float64)
     ev = eigs(op, k=k, which='LM', return_eigenvectors=False, tol=tol)
     return ev[np.argsort(-np.abs(ev))]
+
+
+def dd_sharpness_job(job):
+    """job = (out, name, a, eta): the mutual-defection (DD) minimum at weight decay a. Both players start as pretrained
+    defectors (seed 0) and descend their own regularised regrets with the small step eta, without noise, for
+    experiments.grid_pd.dd_sharpness.steps updates; then each player's own sharpness lambda_max(-Hess_i J_i + a I) is
+    measured at the end. Compared with the sharpness of exploitation (one defector against a stay-home partner,
+    `stability_job`), it says for which steps mutual defection, but not exploitation, can be held."""
+    out, name, a, eta = job
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['dd_sharpness']
+    g = game(name, E)
+    path = Path(out) / 'runs' / 'dd_sharpness' / f'{name}_a{a:g}_eta{eta:g}'
+    if (path / 'result.json').exists():
+        return json.loads((path / 'result.json').read_text())
+    pre = train(with_table(g, defect_table(), g.name + '_defect'), [0], E['asym_eta']['pretrain_steps'], E['learning_rate'],
+                measure_every=E['asym_eta']['pretrain_steps'], checkpoint_every=E['asym_eta']['pretrain_steps'])
+    init = [torch.as_tensor(pre['theta'][i][-1]) for i in range(2)]
+    run = train(g, [0], X['steps'], eta, measure_every=X['steps'] // 20, checkpoint_every=X['steps'], init=init,
+                init_note='both pretrained to defect', weight_decay=a)
+    th1, th2 = (torch.as_tensor(run['theta'][i][-1][0]) for i in range(2))
+    m = run['metrics'].iloc[-1]
+    res = dict(game=name, a=a, eta=eta, D1=float(m.D1), D2=float(m.D2), C1=float(m.C1), C2=float(m.C2),
+               norm1=float(th1.norm()), norm2=float(th2.norm()),
+               S1=regularised_sharpness(g, th1, th2, a), S2=regularised_sharpness(g, th2, th1, a, player=1),
+               D1_path=run['metrics'].D1.round(4).tolist())
+    path.mkdir(parents=True, exist_ok=True)
+    (path / 'result.json').write_text(json.dumps(res, indent=2))
+    return res

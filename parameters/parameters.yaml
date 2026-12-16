@@ -388,6 +388,11 @@ experiments:
       # 1.23 < 2), against 7.2 for a defector facing a stay-home partner at the same decay. Mutual defection is flatter
       # than exploitation: against a defector the payoff gaps are smaller (P - S = 0.2 per step, against T - R = 0.4),
       # so the same decay acts like a larger one on a sublinear S(a). The predictions above used the wrong sharpness.
+    dd_sharpness:                       # sharpness of the mutual-defection minimum against weight decay (seed 0)
+      game: zone_pd_d1
+      decays: [0.003, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04]
+      eta: 0.05                         # small, so that no DD minimum is lost to the step
+      steps: 9000                       # flow time 450, as in the stability sweep
     asym_eta2:                          # the stability map with both sharpnesses (a = 0.01): S_DD = 4.1, S_exploit = 7.2
       decay: 0.01
       runs: [[[0.1, 0.6], DD], [[0.6, 0.1], DD], [[0.6, 0.6], DD], [[0.3, 0.6], DD], [[0.3, 0.3], DC], [[0.1, 0.1], DC]]
