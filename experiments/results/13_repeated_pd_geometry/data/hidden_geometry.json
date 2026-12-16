@@ -1,0 +1,13 @@
+{
+  "field_norm": 0.0002566931968317709,
+  "regret_grad_norm": 1.6981271354465797,
+  "jac_sym_norm": 0.0043838457745016286,
+  "jac_anti_norm": 0.0007320123692513171,
+  "rotation_fraction": 0.16469920006103475,
+  "regret_hessian_norm": 3.6902211083355776,
+  "regret_cross_norm": 0.0009927560974504256,
+  "hessian_min": -3.2655589189462484,
+  "hessian_max": 1.2412381176263536,
+  "jac_max_real": 0.003175257923196007,
+  "jac_max_imag": 5.2868860004061484e-05
+}

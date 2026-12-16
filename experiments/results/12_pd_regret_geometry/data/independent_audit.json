@@ -1,0 +1,154 @@
+{
+  "purpose": "Independent finite differences and exact common-noise factorization checks; no training.",
+  "status": "passed",
+  "validation": {
+    "max_gradient_error": 2.9321579886332216e-12,
+    "parameters_per_agent": 25,
+    "games": 5
+  },
+  "geometry_seed": 0,
+  "directional_generator_seed": 991,
+  "finite_difference_step": 1e-05,
+  "common_noise_check": {
+    "burn": 100,
+    "draws": 100,
+    "chains": 2,
+    "noise_seed": 20261215,
+    "nb": 100.0,
+    "gamma": 100.0,
+    "eps": 0.001
+  },
+  "games": [
+    {
+      "game": "prisoners_dilemma",
+      "field_jacobian_fd_error": 1.2603355858953336e-12,
+      "cross_identity_error": 6.938893903907228e-18,
+      "antisymmetric_field_norm": 8.637421464829144e-18,
+      "expected_additive": [
+        "diff"
+      ],
+      "interactions": [
+        {
+          "f": "sum",
+          "I": 0.16072485876166842,
+          "I_se": 0.08946009998997982,
+          "I_max_abs": 0.25018495875164826,
+          "step_gap": 0.003532600139081521
+        },
+        {
+          "f": "diff",
+          "I": 6.411537967210279e-15,
+          "I_se": 1.3877787807814457e-16,
+          "I_max_abs": 6.5503158452884236e-15,
+          "step_gap": 3.0531133177191805e-16
+        }
+      ]
+    },
+    {
+      "game": "donation_pd",
+      "field_jacobian_fd_error": 6.831927601771981e-13,
+      "cross_identity_error": 1.5442745935201443e-18,
+      "antisymmetric_field_norm": 5.5848071579775686e-18,
+      "expected_additive": [
+        "sum",
+        "diff"
+      ],
+      "interactions": [
+        {
+          "f": "sum",
+          "I": 0.0,
+          "I_se": 1.1102230246251565e-14,
+          "I_max_abs": 1.1102230246251565e-14,
+          "step_gap": 1.6653345369377348e-16
+        },
+        {
+          "f": "diff",
+          "I": -3.858025010572419e-15,
+          "I_se": 3.05311331771918e-16,
+          "I_max_abs": 4.163336342344337e-15,
+          "step_gap": 1.6653345369377348e-16
+        }
+      ]
+    },
+    {
+      "game": "coordination",
+      "field_jacobian_fd_error": 5.990433843416909e-13,
+      "cross_identity_error": 2.7755575615628914e-17,
+      "antisymmetric_field_norm": 1.3344149776644709e-17,
+      "expected_additive": [
+        "diff"
+      ],
+      "interactions": [
+        {
+          "f": "sum",
+          "I": -2.611000082849242,
+          "I_se": 1.0388721313099107,
+          "I_max_abs": 3.649872214159153,
+          "step_gap": 0.05658267996881994
+        },
+        {
+          "f": "diff",
+          "I": 2.220446049250313e-15,
+          "I_se": 2.220446049250313e-15,
+          "I_max_abs": 4.440892098500626e-15,
+          "step_gap": 1.1102230246251565e-16
+        }
+      ]
+    },
+    {
+      "game": "matching_pennies",
+      "field_jacobian_fd_error": 5.025233701383414e-13,
+      "cross_identity_error": 0.0,
+      "antisymmetric_field_norm": 0.2057511238217391,
+      "expected_additive": [
+        "sum"
+      ],
+      "interactions": [
+        {
+          "f": "sum",
+          "I": -4.440892098500626e-16,
+          "I_se": 3.108624468950438e-15,
+          "I_max_abs": 3.552713678800501e-15,
+          "step_gap": 2.7755575615628914e-17
+        },
+        {
+          "f": "diff",
+          "I": 4.340022205811165,
+          "I_se": 2.2025310100626507,
+          "I_max_abs": 6.5425532158738156,
+          "step_gap": 0.10134439463117656
+        }
+      ]
+    },
+    {
+      "game": "asymmetric_pd",
+      "field_jacobian_fd_error": 1.0979698053525944e-12,
+      "cross_identity_error": 1.734723475976807e-18,
+      "antisymmetric_field_norm": 0.008572963492572463,
+      "expected_additive": [],
+      "interactions": [
+        {
+          "f": "sum",
+          "I": 0.22296211370954888,
+          "I_se": 0.11933582765592277,
+          "I_max_abs": 0.34229794136547165,
+          "step_gap": 0.0047403983997452714
+        },
+        {
+          "f": "diff",
+          "I": 0.002746518672519682,
+          "I_se": 0.00066253230996699,
+          "I_max_abs": 0.003409050982486672,
+          "step_gap": 0.0006425283530778758
+        }
+      ]
+    }
+  ],
+  "runtime": {
+    "affinity": [
+      1
+    ],
+    "torch_threads": 1,
+    "torch_interop_threads": 1
+  }
+}

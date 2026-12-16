@@ -1,0 +1,35 @@
+{
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "discounts": [
+    0.0,
+    0.4,
+    0.6,
+    0.9,
+    0.98
+  ],
+  "initializations": [
+    "random",
+    "reciprocal"
+  ],
+  "steps": 3000,
+  "learning_rate": 0.3,
+  "checkpoints": [
+    0,
+    100,
+    500,
+    1500,
+    3000
+  ],
+  "width": 6,
+  "parameters_per_player": 43,
+  "training": "simultaneous exact own-return gradient ascent",
+  "reward_normalization": "(1-discount) discounted sum",
+  "cpu_threads": 1
+}

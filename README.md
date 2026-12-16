@@ -113,3 +113,23 @@ Closed-form 2 × 2 games show: rotation in matching pennies (eigenvalues ±i/4);
 lines in binary coordination; that return ascent can *increase* one player's regret even with identical interests;
 and that regret can approach 2 while the gradient vanishes. Also stated: in the coordination grid no finite network
 weights give exactly zero regret, so the low-regret endpoints are approximate equilibria.
+
+### 12–13 · Neural Prisoner's Dilemma, repetition, and regret geometry
+
+[Read the findings](experiments/PD_GEOMETRY_FINDINGS.md). These extensions test notebook 11's LLC/additivity ideas
+on exact one-shot and repeated games, using trainable tanh MLP policies. Both provide VS Code `# %%` files with
+captured results after every code block, plus executed notebooks:
+
+* [12: one-shot games and LLC controls](experiments/12_pd_regret_geometry.ipynb)
+  ([VS Code](experiments/12_pd_regret_geometry.py)): potential geometry can lead to defection; donation PD satisfies
+  both strategic additivity identities; changing temptation flips regret cross-curvature without changing the
+  learned outcome; saturation hides high regret; sharp regret minima differ from smooth degenerate minima.
+* [13: repeated Prisoner's Dilemma](experiments/13_repeated_pd_geometry.ipynb)
+  ([VS Code](experiments/13_repeated_pd_geometry.py)): memory creates rotational interactions, numerical step size
+  affects cooperation, and nearly perfect cooperation can hide substantial exploitability through rare histories.
+
+Numerical workers use one thread, with total experimental execution capped at four CPU cores. Experiment 12
+reuses saved results by default; `--recompute` reruns its sweeps. Run
+`.venv/bin/python experiments/run_repeated_pd_cells.py` to reproduce experiment 13 with recorded outputs, or
+`.venv/bin/python experiments/validate_pd_geometry.py` for independent evaluator/derivative checks.
+Finite-temperature measurements away from minima are labeled **localized energy proxies**, not certified LLCs.

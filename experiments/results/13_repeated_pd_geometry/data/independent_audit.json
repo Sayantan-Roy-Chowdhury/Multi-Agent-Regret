@@ -1,0 +1,34 @@
+{
+  "status": "passed",
+  "profile_seed": 731,
+  "gradient_seed": 4,
+  "batch_profiles": 40,
+  "discounts": [
+    0.0,
+    0.2,
+    0.6,
+    0.95,
+    0.99
+  ],
+  "finite_difference_step": 1e-05,
+  "occupation_series_terms": 5000,
+  "bellman_tolerance": 1e-14,
+  "occupancy_total_error": 9.325873406851315e-15,
+  "returns_from_occupancy_error": 1.509903313490213e-14,
+  "occupation_geometric_series_error": 3.6637359812630166e-15,
+  "best_response_vs_bellman_error": 9.885425811262394e-13,
+  "bellman_iterations": [
+    2896,
+    2897
+  ],
+  "own_gradient_fd_error": 1.6504591270061209e-10,
+  "field_jacobian_fd_error": 9.529144313902282e-11,
+  "min_regret": 0.0862941553768295,
+  "runtime": {
+    "affinity": [
+      1
+    ],
+    "torch_threads": 1,
+    "torch_interop_threads": 1
+  }
+}

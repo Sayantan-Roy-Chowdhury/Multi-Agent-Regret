@@ -1,0 +1,16 @@
+{
+  "python": "3.13.9 | packaged by Anaconda, Inc. | (main, Oct 21 2025, 19:16:10) [GCC 11.2.0]",
+  "platform": "Linux-7.0.0-44-generic-x86_64-with-glibc2.43",
+  "source_sha256": {
+    "pd_geometry.py": "7e1617f81a2ace1c8a3102bf82613dfd4b2eb759cd5e35601869b6acbc2b808e",
+    "llc_controls.py": "1ad5c4478ec4806462086604260b3c87bf3890dddad098272837a9cbf32d0930",
+    "pd_temptation.py": "0eb1f9eda1e7f01d979362e9d3e6f2d9d96508107012494b1f9d6b722c51d58d",
+    "build_pd_notebook.py": "01f68f6e25a634f0e12d759f9efe2d8b85a5e2cc1b13b7b2787062824c5eba71",
+    "12_pd_regret_geometry.py": "9a92da59b87d368b1429f02b010d655cf3e0cd788e21bc5e06519bdff1b383fb",
+    "13_repeated_pd_geometry.py": "a2797aff0c0a55a0b7332db879bf17bd450dfed26fa7fa184ada534a48d751f1",
+    "repeated_pd.py": "0fa7709a242994574282223d2b4ddea37231e5857ce1e6fa0d5cb62a9b09ac9d",
+    "run_repeated_pd_cells.py": "deaf5038157789fdc8c9b0d50f51bf58af4babd3503094be39227c8472c90d96",
+    "validate_pd_geometry.py": "88efe60948cfe6655da922a3a94dfd9fa0dd194c2fc5463e9aa19b893335d711"
+  },
+  "note": "Source hashes recorded after experiment completion; see spec/config JSONs and independent audit logs for settings."
+}
