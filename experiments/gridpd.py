@@ -1275,19 +1275,25 @@ def stability_job(job):
     every update records whether V rose (a step that overshoots). Gradient flow (eta -> 0) decreases V monotonically,
     so it can only lose D if D has no minimum; a larger step also loses minima sharper than 2 / eta.
     Writes runs/stability/{name}_eta{eta}/metrics.csv and final.npz (final weights per decay)."""
-    out, name, eta = job
+    out, name, eta = job[:3]
+    seed = job[3] if len(job) > 3 else 0               # initialisation seed of the pretrained pair
+    decay_list = job[4] if len(job) > 4 else None       # default: experiments.grid_pd.stability.decays
+    folder = job[5] if len(job) > 5 else 'stability'
     torch.set_num_threads(1)
     E = settings()
     X, CND = E['stability'], E['conditional']
-    path = Path(out) / 'runs' / 'stability' / f'{name}_eta{eta:g}'
+    tag = f'{name}_eta{eta:g}' + (f'_s{seed}' if seed else '') + ('' if decay_list is None else
+                                                                   '_a' + '_'.join(f'{a:g}' for a in decay_list))
+    path = Path(out) / 'runs' / folder / tag
     if (path / 'metrics.csv').exists():
         return str(path)
     g = game(name, E)
-    home = pretrain_home(g, CND['seeds'], CND['pretrain_steps'], E['learning_rate'])
-    pre = train(with_table(g, defect_table(), g.name + '_defect'), CND['seeds'], CND['pretrain_steps'],
+    home = pretrain_home(g, [seed], CND['pretrain_steps'], E['learning_rate'])
+    pre = train(with_table(g, defect_table(), g.name + '_defect'), [seed], CND['pretrain_steps'],
                 E['learning_rate'], measure_every=CND['pretrain_steps'], checkpoint_every=CND['pretrain_steps'])
-    decays = torch.tensor(X['decays'], dtype=torch.float64)[:, None]
-    K = len(X['decays'])
+    decay_list = X['decays'] if decay_list is None else decay_list
+    decays = torch.tensor(decay_list, dtype=torch.float64)[:, None]
+    K = len(decay_list)
     w = torch.as_tensor(pre['theta'][0][-1])[:1].repeat(K, 1)
     opp = home[1][:1]
     q = g.policy(opp, 1).detach().expand(K, -1, -1, -1)
@@ -1307,7 +1313,7 @@ def stability_job(job):
         if k % every == 0 or k == steps:
             m = measure_batch(g, p.detach(), q)
             for j in range(K):
-                rows.append(dict(step=k, decay=float(decays[j]), eta=eta, J1=float(m['J1'][j]), V=float(V[j]),
+                rows.append(dict(step=k, seed=seed, decay=float(decays[j]), eta=eta, J1=float(m['J1'][j]), V=float(V[j]),
                                  C1=float(m['C1'][j]), D1=float(m['D1'][j]), N1=float(m['N1'][j]),
                                  entropy1=float(m['entropy1'][j]), norm=float(w[j].norm()),
                                  grad=float((grad[j] - decays[j, 0] * w[j]).norm()),

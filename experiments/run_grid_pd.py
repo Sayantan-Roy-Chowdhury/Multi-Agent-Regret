@@ -1,5 +1,5 @@
 """Background sweeps for notebooks 15+ (finished runs are cached and skipped). Run from experiments/:
-    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|conditional_bracket|critical_decay|stability|conditional_eta|norm|layout|map_control|confirm|cycle_confirm|representation|rep_cones|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
+    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|conditional_bracket|critical_decay|stability|stability_seeds|threshold|conditional_eta|norm|layout|map_control|confirm|cycle_confirm|representation|rep_cones|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
 import os, sys
 for k in ['OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS']:
     os.environ[k] = '1'
@@ -64,6 +64,19 @@ elif kind == 'stability':
             for eta in (X['wall_etas'] if 'wall' in name or name == 'zone_pd' else X['etas'])
             if not (OUT / 'runs' / 'stability' / f'{name}_eta{eta:g}' / 'metrics.csv').exists()]
     todo.sort(key=lambda j: j[2])                # longest (smallest eta) first
+    fn = stability_job
+elif kind == 'stability_seeds':
+    X = E['stability_seeds']
+    todo = [(OUT, name, eta, seed, X['decays']) for name in X['games'] for seed in X['seeds'] for eta in X['etas']]
+    todo = [j for j in todo if not (OUT / 'runs' / 'stability' / (f'{j[1]}_eta{j[2]:g}_s{j[3]}_a' + '_'.join(f'{a:g}' for a in j[4]))
+                                    / 'metrics.csv').exists()]
+    todo.sort(key=lambda j: j[2])
+    fn = stability_job
+elif kind == 'threshold':
+    X = E['threshold']
+    todo = [(OUT, X['game'], eta, X['seed'], [float(a)], 'threshold') for a, etas in X['cases'].items() for eta in etas]
+    todo = [j for j in todo if not (OUT / 'runs' / 'threshold' / f'{j[1]}_eta{j[2]:g}_a{j[4][0]:g}' / 'metrics.csv').exists()]
+    todo.sort(key=lambda j: j[2])
     fn = stability_job
 elif kind == 'critical_decay':
     todo = [(OUT, name) for name in E['critical_decay']['games']

@@ -309,6 +309,21 @@ experiments:
       decays: [0.003, 0.01, 0.03, 0.1]
       steps: 1500                       # at eta = 0.3; scaled by 0.3 / eta
       measure_every: 50                 # likewise scaled
+    stability_seeds:                    # the stability test on fresh pretrained pairs (seed 0 is the stability sweep)
+      games: [zone_pd_d1, zone_pd_mid_d2]
+      seeds: [1, 2, 3]
+      etas: [0.3, 0.1]
+      decays: [0.003, 0.01, 0.03]
+      # Prediction (written after the seed-0 eta = 0.1 runs, before these): for every seed, layout and decay,
+      # eta = 0.3 holds D (majority D at every measurement) if and only if the sharpness lambda_max(Hessian of V) at
+      # the end of the eta = 0.1 run (where that run holds D) is below 2 / 0.3 = 6.67.
+    threshold:                          # step sizes just below and above 2 / S, S the sharpness of the D minimum
+      game: zone_pd_d1
+      seed: 0
+      cases:                            # decay: steps; S from the seed-0 eta = 0.1 run (a = 0.01: 7.22, a = 0.03: 15.26)
+        0.01: [0.222, 0.249, 0.305, 0.346]    # 0.8, 0.9, 1.1, 1.25 x 2 / 7.22 = 0.277
+        0.03: [0.105, 0.118, 0.144, 0.164]    # 0.8, 0.9, 1.1, 1.25 x 2 / 15.26 = 0.131
+      # Prediction: D held for the two smaller steps of each decay, lost for the two larger ones.
     conditional_bracket:                # +-10 % around T = 3e-4: the continuum Gibbs law would put the split near 100 % D / 100 % C
       games: [zone_pd_d1]
       temperatures: [2.7e-4, 3.3e-4]
