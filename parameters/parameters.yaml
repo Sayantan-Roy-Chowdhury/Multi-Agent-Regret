@@ -91,6 +91,61 @@ experiments:
     small_learning_rate: 0.03
     small_learning_rate_steps: 1667     # 0.03 * 1667 ~= 0.1 * 500 (matched "learning time")
 
+  regimes:                              # notebook 09: lazy vs rich training (Chizat & Bach output scaling)
+    alphas: {rich: 0.3, lazy: 30.0}     # logits = alpha * (f(theta) - f(theta0)), step size eta / alpha^2
+    seeds: [0, 1, 2, 3, 4]
+    ablation_steps: [0, 250, 500, 5000] # notebook-03 checks, same protocol, applied to every seed and regime
+
+  zero_sum_regimes:                     # notebook 10: the same regimes in the zero-sum game
+    alphas: {rich: 0.3, lazy: 30.0}     # from a seed-0 sweep: weight change ~2.2 (rich) and ~0.1 (lazy) by 3000 updates
+    seeds: [0, 1, 2, 3, 4]
+    measure_every: 10
+    ablation_steps: [0, 250, 500, 5000]
+    jump_rate: 2.0                      # |dJ/dt| per 1000 updates that counts as a jump (J spans -1..1 here)
+    plateau_rate: 0.3                   # |dJ/dt| per 1000 updates below which J is on a plateau ...
+    min_plateau: 100                    # ... for at least this many updates
+    long_steps: 20000                   # continuation of every run from step 5000 (measured every 100 updates)
+
+  llc_game_type:                        # notebook 11: can an LLC estimate of some f(R1, R2) tell the game type?
+    modes: [coordination, zero_sum, general_sum]
+    discovery_seeds: [0, 1, 2, 3, 4]    # every stored checkpoint (every 250 updates)
+    confirmation_seeds: [10, 11, 12, 13, 14, 15, 16, 17, 18, 19]   # criteria below fixed before these ran
+    confirmation_every: 500             # confirmation checkpoints: 0, 500, ..., 5000
+    estimator:                          # lambda_hat = n_beta (E[f] - f(w*)), localized unadjusted Langevin on exact f
+      n_beta: 100.0                     # inverse temperature (no dataset, so n * beta is one number)
+      gamma: 100.0                      # localization strength
+      step_size: 1.0e-3                 # = 0.1 / max(n_beta, gamma)
+      chains: 4                         # noise streams, shared by all configurations (common random numbers)
+      burn_in: 100
+      draws: 400
+      noise_seed: 0
+    robustness:                         # same configurations at a second setting, discovery seeds only
+      n_beta: 1000.0
+      gamma: 1000.0
+      step_size: 1.0e-4
+      steps: [0, 500, 1000, 5000]
+    independent_noise:                  # the additivity test without common random numbers (seed 0)
+      steps: [0, 500, 5000]
+      chains: 8
+    calibration:                        # seed-0 sweep of the joint NashConv estimate (exploratory)
+      points: [[coordination, 0], [coordination, 500], [coordination, 5000], [zero_sum, 0], [zero_sum, 500],
+               [zero_sum, 5000], [general_sum, 5000]]
+      n_beta: [100.0, 1000.0, 10000.0]
+      gamma: [100.0, 1000.0]
+      step_factor: [0.1, 0.03]          # step size = factor / max(n_beta, gamma)
+      burn_in: 1000
+      draws: 2000
+    toy:                                # f = (s/2) sum_{i<k} w_i^2 in 906 dimensions: true LLC = k/2
+      k: [10, 100, 906]
+      curvature: [1.0, 0.1]
+      steps: 3000
+      burn_in: 1000
+    # Pre-registered criteria (fixed on discovery seed 0 before the sweep ran)
+    interaction_tolerance: 1.0e-8       # |lambda_joint - lambda_p1 - lambda_p2| below this counts as "additive"
+    flat_tolerance: 1.0e-6              # every |lambda_hat| below this: landscape flat at this resolution
+    structural_accuracy: 0.99           # H2 passes if >= this fraction of non-flat checkpoints is classified right
+    naive_auroc: 0.9                    # H1 passes at a step if confirmation AUROC >= this (direction from discovery)
+    processes: 4
   long_coordination:
     tabular_seed: 0
     cross_play_steps: [500, 1000, 2500, 5000]

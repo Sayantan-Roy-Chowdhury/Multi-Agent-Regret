@@ -233,6 +233,11 @@ def init_mlp(n_inputs, torch_seed, n_actions=5):
 
 def mlp_policy(theta, x, n_actions=5):
     """Softmax policy of the ReLU MLP whose weights are packed in `theta`."""
+    return mlp_logits(theta, x, n_actions).softmax(-1)
+
+
+def mlp_logits(theta, x, n_actions=5):
+    """Output logits of the ReLU MLP whose weights are packed in `theta`."""
     shapes, h, offset = layer_shapes(x.shape[-1], n_actions), x, 0
     for k, (n_out, n_in) in enumerate(shapes):
         weight = theta[offset:offset + n_out * n_in].view(n_out, n_in)
@@ -242,7 +247,7 @@ def mlp_policy(theta, x, n_actions=5):
         h = F.linear(h, weight, bias)
         if k < len(shapes) - 1:
             h = torch.relu(h)
-    return h.softmax(-1)
+    return h
 
 
 def mlp_preactivations(theta, x):
@@ -258,11 +263,18 @@ def mlp_preactivations(theta, x):
     return out
 
 
-def make_policy(game, architecture='mlp'):
-    """Return a function theta -> action probabilities [H, S, A]."""
+def make_policy(game, architecture='mlp', alpha=None, theta0=None):
+    """Return a function theta -> action probabilities [H, S, A].
+
+    alpha (MLP only): lazy/rich output scaling of Chizat & Bach (2019). The logits become
+    alpha * (f(theta) - f(theta0)), so the policy starts uniform; train() then uses step size eta / alpha^2.
+    Large alpha -> lazy (near-linearised) training, small alpha -> rich (feature-learning) training."""
     if architecture == 'mlp':
         x = features(game)
-        return lambda theta: mlp_policy(theta, x)
+        if alpha is None:
+            return lambda theta: mlp_policy(theta, x)
+        base = mlp_logits(theta0.detach(), x)
+        return lambda theta: (alpha * (mlp_logits(theta, x) - base)).softmax(-1)
     shape = (game.horizon, len(game.mu), -1)
     return lambda theta: theta.view(shape).softmax(-1)
 
@@ -343,8 +355,10 @@ class Run:
         return [torch.tensor(t[k]) for t in self.thetas]
 
     def policies(self, step):
-        policy = make_policy(self.game, self.config['architecture'])
-        return [policy(theta).detach().numpy() for theta in self.theta(step)]
+        alpha = self.config.get('alpha')
+        theta0 = initial_thetas(self.game, self.config['seed']) if alpha is not None else [None, None]
+        return [make_policy(self.game, self.config['architecture'], alpha, t0)(theta).detach().numpy()
+                for theta, t0 in zip(self.theta(step), theta0)]
 
 
 def load_run(path):
@@ -355,7 +369,7 @@ def load_run(path):
 
 
 def train(path, mode='coordination', seed=0, steps=None, eta=None, architecture='mlp', start_step=0,
-          freeze=None, init=None, init_note='seeded', measure_every=None, checkpoint_every=None):
+          freeze=None, init=None, init_note='seeded', measure_every=None, checkpoint_every=None, alpha=None):
     """Simultaneous exact own-return gradient ascent; returns the cached run if it already exists.
 
     Both players' gradients are computed at the same (pre-update) profile, then both step:
@@ -363,6 +377,8 @@ def train(path, mode='coordination', seed=0, steps=None, eta=None, architecture=
     init       optional pair of flat parameter vectors to start from (default: seeded initialisation)
     init_note  short description of `init`, stored in config.json and checked when loading the cache
     freeze     index (0 or 1) of a player whose parameters stay fixed
+    alpha      lazy/rich output scale (see make_policy); the step size becomes eta / alpha^2.
+               The policy is centred on the seed's initial weights, also when resuming from `init`.
     """
     T = PARAMS['training']
     config = dict(mode=mode, seed=seed, architecture=architecture, start_step=start_step,
@@ -370,6 +386,11 @@ def train(path, mode='coordination', seed=0, steps=None, eta=None, architecture=
                   freeze=freeze, init=init_note,
                   measure_every=measure_every or T['measure_every'],
                   checkpoint_every=checkpoint_every or T['checkpoint_every'])
+    if alpha is not None:
+        if architecture != 'mlp':
+            raise ValueError('alpha scaling needs the MLP')
+        config['alpha'] = alpha      # only stored when used, so existing cached configs still match
+    step_size = config['eta'] / alpha ** 2 if alpha is not None else config['eta']
     path = Path(path)
     if (path / 'metrics.csv').exists():
         run = load_run(path)
@@ -379,13 +400,14 @@ def train(path, mode='coordination', seed=0, steps=None, eta=None, architecture=
         return run
 
     game = make_game_b(mode)
-    policy = make_policy(game, architecture)
     thetas = [t.detach().clone() for t in (init if init is not None else initial_thetas(game, seed, architecture))]
-    initial = [policy(t).detach().numpy() for t in thetas]
+    centres = initial_thetas(game, seed) if alpha is not None else [None, None]
+    policy_fns = [make_policy(game, architecture, alpha, c) for c in centres]
+    initial = [f(t).detach().numpy() for f, t in zip(policy_fns, thetas)]
     end, rows, ck_steps, ck = config['steps'], [], [], ([], [])
     for k in range(start_step, end + 1):
         leaves = [t.detach().requires_grad_(True) for t in thetas]
-        probs = [policy(t) for t in leaves]
+        probs = [f(t) for f, t in zip(policy_fns, leaves)]
         J = returns_torch(game, probs)
         grads = [torch.autograd.grad(J[i], leaves[i], retain_graph=i == 0)[0] for i in range(2)]
         if not all(torch.isfinite(g).all() for g in grads):
@@ -400,7 +422,7 @@ def train(path, mode='coordination', seed=0, steps=None, eta=None, architecture=
                 ck[i].append(thetas[i].numpy().copy())
         if k == end:
             break
-        thetas = [t if i == freeze else t.add(g, alpha=config['eta']) for i, (t, g) in enumerate(zip(thetas, grads))]
+        thetas = [t if i == freeze else t.add(g, alpha=step_size) for i, (t, g) in enumerate(zip(thetas, grads))]
 
     path.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(path / 'checkpoints.npz', steps=np.array(ck_steps), theta1=np.array(ck[0]), theta2=np.array(ck[1]))

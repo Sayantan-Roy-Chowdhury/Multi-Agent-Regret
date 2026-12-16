@@ -1,0 +1,16 @@
+regime,seed,n_jumps,n_plateaus,jumps,plateaus
+standard,0,4,3,"90-120 (partial), 150-290 (commit), 540-650 (reversal), 2030-2090 (reversal)","340-500, 690-1990, 2120-5000"
+standard,1,4,1,"170-200 (partial), 240-240 (partial), 270-310 (commit), 410-470 (reversal)",500-5000
+standard,2,3,2,"80-200 (commit), 220-320 (reversal), 2640-2700 (reversal)","360-2610, 2730-5000"
+standard,3,3,1,"100-140 (partial), 160-250 (commit), 400-520 (reversal)",560-5000
+standard,4,3,1,"70-110 (partial), 190-270 (commit), 420-510 (reversal)",550-5000
+rich,0,1,1,60-180 (commit),200-5000
+rich,1,4,2,"60-60 (partial), 90-100 (partial), 120-160 (reversal), 640-680 (reversal)","170-630, 690-5000"
+rich,2,2,1,"40-70 (partial), 90-180 (commit)",200-5000
+rich,3,2,1,"40-140 (commit), 160-270 (reversal)",280-5000
+rich,4,4,1,"50-50 (partial), 70-80 (partial), 100-160 (commit), 200-260 (reversal)",270-5000
+lazy,0,2,3,"270-330 (partial), 1610-1690 (partial)","0-160, 1340-1570, 3010-5000"
+lazy,1,2,3,"300-360 (partial), 2860-2950 (partial)","0-180, 1130-2810, 3420-3760"
+lazy,2,2,2,"200-260 (partial), 840-930 (partial)","0-110, 1770-5000"
+lazy,3,3,3,"170-180 (partial), 1230-1310 (partial), 3860-4000 (partial)","0-120, 2500-3770, 4660-5000"
+lazy,4,2,3,"170-210 (partial), 2430-2510 (partial)","680-1230, 1790-2380, 3760-5000"
