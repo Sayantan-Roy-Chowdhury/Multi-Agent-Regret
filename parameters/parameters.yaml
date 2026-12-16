@@ -239,10 +239,7 @@ experiments:
       temperatures: [0.0, 1.0e-3]
       measure_every: 25
       checkpoint_every: 50
-    escape:                             # one trapped learner, opponent frozen: escape time vs temperature
-      # With the opponent frozen, noisy learning is reversible Langevin dynamics on the learner's own regret,
-      # whose generator is unitarily equivalent to the Witten Laplacian of R_i. Its low-lying spectrum sets escape
-      # rates: Arrhenius exp(-barrier / T) for an energetic barrier, ~T for an entropic (flat) escape route.
+    escape:                             # one learner trapped in cooperation, opponent frozen, no prior
       n: 5
       horizon: 8
       home_p1: [4, 1]
@@ -250,18 +247,17 @@ experiments:
       distances: [1, 2, 3]              # D cell d steps straight up from home
       payoff: {none: 0.0}               # plain PD
       pretrain_steps: 300               # stay-home training, as in `construct`
-      seeds: [0, 1]                     # base networks
-      copies: 8                         # independent noise streams per base network
-      temperatures: [0.0, 3.0e-4, 1.0e-3, 3.0e-3, 1.0e-2]
-      steps: 3000
-      measure_every: 10
+      seeds: [0]                        # base network
+      copies: 4                         # independent noise streams
+      temperatures: [0.0, 1.0e-3, 1.0e-2]
+      steps: 800
+      measure_every: 20
       escaped_share: 0.5                # escaped once the learner's share of D exceeds this
-      prior:                            # the same learner with a Gaussian prior N(0, I / c): weight decay c T
-        precision: 50.0                 # c; pure-noise stationary norm sqrt(P / c) = 5.3, about the init norm
-        distances: [1, 2]
-        starts: [home, defect]          # learner pretrained to stay home (C) or to go to its D cell and stay
-        temperatures: [1.0e-3, 3.0e-3, 1.0e-2]
-        steps: 4000
+    cones:                              # volume of each behaviour among random weight directions
+      games: [zone_pd_d1, zone_pd_mid_d2, zone_pd, zone_pd_wall_d1]
+      scales: [15.0, 60.0]              # |theta| of the samples (policies nearly greedy at 60)
+      samples: 3000
+      seed: 0
     norm_control:                       # does the outward drift of the weights under noise freeze behaviour?
       # Isotropic noise grows |theta|^2 by 2 eta T P per update (P = 1413 weights): at T = 1e-3 the norm goes
       # from 5 to 59 in 4000 updates and the policies saturate. Two ways to remove that drift:
@@ -271,10 +267,47 @@ experiments:
         fixed: {norm: fixed}            # rescale each noisy update to the noiseless update's norm
         decay: {weight_decay: 0.05}     # Gaussian prior; pure-noise stationary norm sqrt(P T / a) = 5.3
         free: {}                        # plain isotropic noise (as in `noise`)
+        decay_only: {weight_decay: 0.05, temperature: 0.0}   # the same weight decay without noise (MAP control)
       steps: 4000
       measure_every: 25
       checkpoint_every: 250
     layout:                             # wall-D vs interior-D at the same distance, with the prior and without
       games: [zone_pd_wall_d1, zone_pd_mid_d2]
       modes: [decay, free]              # modes of norm_control, at its temperature
+    map_control:                        # weight decay without noise: is cooperation a prior (norm) effect or an entropic one?
+      games: [zone_pd_d1, zone_pd_mid_d2, zone_pd, zone_pd_wall_d1]
+      modes: [decay_only]
+    conditional:                        # one learner (P1) against a frozen stay-home P2, with a Gaussian prior
+      # Langevin with weight decay c T samples exp(J_1 / T) N(0, I / c): exactly reversible, so its stationary law is
+      # the ground state of the Witten Laplacian of the learner's regret (plus prior). Two starts per layout test
+      # whether the long-run behaviour is a property of that law or of where the learner started.
+      games: [zone_pd_d1, zone_pd_wall_d1, zone_pd_mid_d2, zone_pd]
+      starts: [home, defect]            # learner pretrained to stay home (C) or to go to its D cell and stay
+      temperatures: [1.0e-3]
+      precision: 50.0                   # c: weight decay c T; pure-noise stationary norm sqrt(P / c) = 5.3
+      pretrain_steps: 300
+      seeds: [0]
+      copies: 8                         # noise streams per base network
+      steps: 2000
+      measure_every: 10
+    prior_scan:                         # fixed Gaussian prior N(0, I / c), temperature varied: weight decay c T
+      # Free-energy prediction: energy (regret) wins at low T, the volume of simple policies at higher T.
+      games: [zone_pd_d1, zone_pd_wall_d1]
+      precision: 50.0
+      temperatures: [1.0e-4, 3.0e-4, 1.0e-3, 3.0e-3]   # T = 1e-3 is norm_control's `decay` run
+      steps: 4000
+      measure_every: 25
+      checkpoint_every: 250
+    sphere:                             # one learner on the sphere |theta_1| = r against a frozen stay-home P2
+      # Exactly reversible Langevin on a compact manifold: discrete spectrum, stationary density ~ exp(J_1 / T)
+      # on the sphere. Prediction without free parameters: reweight uniform samples of the sphere by exp(J_1 / T).
+      games: [zone_pd_d1, zone_pd]
+      radius: 60.0
+      temperatures: [0.03, 0.1, 0.3]
+      chains: 12
+      init_seed: 0
+      steps: 1200
+      measure_every: 10
+      cone_samples: 12000
+      cone_seed: 1
     processes: 4
