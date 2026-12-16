@@ -58,7 +58,7 @@ class GridGame:
     reward: str = 'terminal'                 # 'terminal' or 'every'
     gamma: float = 1.0
     walls: tuple = ()
-    observe: str = 'full'                    # 'full' or 'blind'
+    observe: str = 'full'                    # 'full', 'blind', or 'full+d' / 'full+c' (adds an on-own-D / on-own-C bit)
     widths: tuple = (32, 32)
     torch_cache: dict = field(default_factory=dict, repr=False)
 
@@ -89,7 +89,7 @@ class GridGame:
         self.scale = self.range * paid                       # J, B, R are in units of the payoff range
         self.steps_paid = steps_paid
         self.stage = self.table[self.label[0][c1], self.label[1][c2]] / self.scale   # [S, 2], paid on arrival
-        self.n_inputs = 5 if self.observe == 'full' else 3
+        self.n_inputs = {'full': 5, 'blind': 3, 'full+d': 6, 'full+c': 6}[self.observe]
 
     # ------------------------------------------------------------------ torch tensors (cached)
     def T(self, name):
@@ -108,7 +108,14 @@ class GridGame:
         rows = []
         for t in range(self.horizon):
             time = np.full((self.S, 1), t / max(self.horizon - 1, 1))
-            rows.append(np.concatenate([own, other, time] if self.observe == 'full' else [own, time], axis=1))
+            if self.observe == 'blind':
+                parts = [own, time]
+            else:
+                parts = [own, other, time]
+            if self.observe in ('full+d', 'full+c'):     # one extra bit: is the player on its own D (or C) cell?
+                code = D if self.observe == 'full+d' else C
+                parts.append((self.label[player][self.cell_of[player]] == code).astype(float)[:, None])
+            rows.append(np.concatenate(parts, axis=1))
         return torch.as_tensor(np.concatenate(rows), dtype=torch.float64)
 
     # ------------------------------------------------------------------ policies
@@ -781,6 +788,37 @@ def escape_job(job):
           freeze=1, temperature=T, noise_seed=E['noise']['noise_seed'])
     return str(path)
 
+
+
+def conditional_eta_job(job):
+    """job = (out, name, start, T, eta): `conditional_job` with learning rate eta for the noisy phase (pretraining is
+    unchanged), run for steps x 0.3 / eta updates and logged every measure_every x 0.3 / eta, so that the same
+    diffusion time eta x t is covered. At fixed T the stationary law of the continuum dynamics does not depend on eta;
+    the step size only enters through the discretisation (how coarsely one update samples the landscape)."""
+    out, name, start, T, eta = job
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['conditional']
+    g = game(name, E)
+    path = Path(out) / 'runs' / 'conditional' / f'{name}_{start}_T{T:g}_eta{eta:g}'
+    if (path / 'metrics.csv').exists():
+        return str(path)
+    home = pretrain_home(g, X['seeds'], X['pretrain_steps'], E['learning_rate'])
+    if start == 'defect':
+        run = train(with_table(g, defect_table(), g.name + '_defect'), X['seeds'], X['pretrain_steps'],
+                    E['learning_rate'], measure_every=X['pretrain_steps'], checkpoint_every=X['pretrain_steps'])
+        learner = torch.as_tensor(run['theta'][0][-1])
+    else:
+        learner = home[0]
+    copies = X['copies']
+    init = [learner.repeat_interleave(copies, 0), home[1].repeat_interleave(copies, 0)]
+    labels = [s * 100 + c for s in X['seeds'] for c in range(copies)]
+    k = E['learning_rate'] / eta
+    steps, every = int(round(X['steps'] * k)), int(round(X['measure_every'] * k))
+    train(g, labels, steps, eta, path=path, measure_every=every, checkpoint_every=steps // 6, init=init,
+          init_note=f"learner pretrained '{start}', opponent stay-home, {X['pretrain_steps']} steps at the default eta",
+          freeze=1, temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=X['precision'] * T)
+    return str(path)
 
 # ============================================================================ removing the outward drift of noisy weights
 

@@ -1,10 +1,10 @@
 """Background sweeps for notebooks 15+ (finished runs are cached and skipped). Run from experiments/:
-    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|norm|layout|map_control|confirm|cycle_confirm|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
+    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|conditional_eta|norm|layout|map_control|confirm|cycle_confirm|representation|rep_cones|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
 import os, sys
 for k in ['OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS']:
     os.environ[k] = '1'
 from core import results_dir
-from gridpd import settings, noise_job, construct_job, geometry_job, escape_job, conditional_job, norm_job, norm_path, prior_job, prior_path, sphere_job, sphere_cones_job, cones_job, llc_dd_job, survival_job, run_pool, run_path
+from gridpd import settings, noise_job, construct_job, geometry_job, escape_job, conditional_job, norm_job, norm_path, conditional_eta_job, prior_job, prior_path, sphere_job, sphere_cones_job, cones_job, llc_dd_job, survival_job, run_pool, run_path
 
 kind, split = sys.argv[1], sys.argv[2]
 E = settings()
@@ -19,7 +19,7 @@ elif kind == 'construct':
     todo = [j for j in jobs if not (run_path(OUT, 'construct', f'construct_{j[2]}_d{j[1]}', j[3], split)
                                     / 'metrics.csv').exists()]
     fn = construct_job
-elif kind in ('norm', 'layout', 'map_control', 'confirm', 'cycle_confirm'):
+elif kind in ('norm', 'layout', 'map_control', 'confirm', 'cycle_confirm', 'representation'):
     X = E['norm_control'] if kind == 'norm' else E[kind]
     split = 'confirmation' if kind in ('confirm', 'cycle_confirm') else split
     todo = [(OUT, name, mode, split) for mode in X['modes'] for name in X['games']
@@ -43,6 +43,11 @@ elif kind == 'survival':
 elif kind == 'llc_dd':
     todo = [(OUT, name) for name in E['llc_dd']['games'] if not (OUT / 'data' / f'llc_dd_{name}.csv').exists()]
     fn = llc_dd_job
+elif kind == 'rep_cones':
+    X = E['representation']
+    todo = [(OUT, name, r) for r in X['cone_scales'] for name in X['games']
+            if not (OUT / 'data' / f'cones_{name}_r{r:g}.csv').exists()]
+    fn = cones_job
 elif kind == 'cones':
     X = E['cones']
     todo = [(OUT, name, r) for r in X['scales'] for name in X['games']
@@ -53,6 +58,12 @@ elif kind == 'conditional':
     todo = [(OUT, name, st, T) for T in X['temperatures'] for name in X['games'] for st in X['starts']
             if not (OUT / 'runs' / 'conditional' / f'{name}_{st}_T{T:g}' / 'metrics.csv').exists()]
     fn = conditional_job
+elif kind == 'conditional_eta':
+    X = E['conditional_eta']
+    todo = [(OUT, name, st, T, eta) for eta in X['etas'] for T in X['temperatures'] for name in X['games']
+            for st in E['conditional']['starts']
+            if not (OUT / 'runs' / 'conditional' / f'{name}_{st}_T{T:g}_eta{eta:g}' / 'metrics.csv').exists()]
+    fn = conditional_eta_job
 elif kind == 'escape':
     X = E['escape']
     todo = [(OUT, d, T) for T in X['temperatures'][::-1] for d in X['distances']
