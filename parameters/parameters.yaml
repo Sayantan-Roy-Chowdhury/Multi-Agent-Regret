@@ -297,6 +297,18 @@ experiments:
       # far-cell bit does not (CC / NN as without a bit).
       modes: [decay]                    # the prior at T = 1e-3, where the plain network cooperates (free noise if time allows)
       cone_scales: [15, 60]
+    critical_decay:                     # no noise: the largest weight decay under which a defector still holds D
+      games: [zone_pd_d1, zone_pd_wall_d1, zone_pd_mid_d2, zone_pd, zone_pd_d1_dbit, zone_pd_d1_cbit, zone_pd_d1_fbit]
+      decays: [0.003, 0.01, 0.03, 0.1, 0.3]
+      steps: 1500
+      measure_every: 50
+    stability:                          # no noise: is interior defection lost because its minimum disappears or because it is too sharp for the step?
+      games: [zone_pd_d1, zone_pd_mid_d2, zone_pd_wall_d1, zone_pd]
+      etas: [0.3, 0.1, 0.03]            # the same flow time eta x steps at every eta
+      wall_etas: [0.3]                  # wall layouts: only the default step (they hold D anyway)
+      decays: [0.003, 0.01, 0.03, 0.1]
+      steps: 1500                       # at eta = 0.3; scaled by 0.3 / eta
+      measure_every: 50                 # likewise scaled
     conditional_bracket:                # +-10 % around T = 3e-4: the continuum Gibbs law would put the split near 100 % D / 100 % C
       games: [zone_pd_d1]
       temperatures: [2.7e-4, 3.3e-4]

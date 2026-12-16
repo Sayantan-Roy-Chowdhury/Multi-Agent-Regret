@@ -1,10 +1,10 @@
 """Background sweeps for notebooks 15+ (finished runs are cached and skipped). Run from experiments/:
-    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|conditional_bracket|conditional_eta|norm|layout|map_control|confirm|cycle_confirm|representation|rep_cones|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
+    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|conditional_bracket|critical_decay|stability|conditional_eta|norm|layout|map_control|confirm|cycle_confirm|representation|rep_cones|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
 import os, sys
 for k in ['OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS']:
     os.environ[k] = '1'
 from core import results_dir
-from gridpd import settings, noise_job, construct_job, geometry_job, escape_job, conditional_job, norm_job, norm_path, conditional_eta_job, prior_job, prior_path, sphere_job, sphere_cones_job, cones_job, llc_dd_job, survival_job, run_pool, run_path
+from gridpd import settings, noise_job, construct_job, geometry_job, escape_job, conditional_job, norm_job, norm_path, conditional_eta_job, critical_decay_job, stability_job, prior_job, prior_path, sphere_job, sphere_cones_job, cones_job, llc_dd_job, survival_job, run_pool, run_path
 
 kind, split = sys.argv[1], sys.argv[2]
 E = settings()
@@ -58,6 +58,17 @@ elif kind == 'conditional':
     todo = [(OUT, name, st, T) for T in X['temperatures'] for name in X['games'] for st in X['starts']
             if not (OUT / 'runs' / 'conditional' / f'{name}_{st}_T{T:g}' / 'metrics.csv').exists()]
     fn = conditional_job
+elif kind == 'stability':
+    X = E['stability']
+    todo = [(OUT, name, eta) for name in X['games']
+            for eta in (X['wall_etas'] if 'wall' in name or name == 'zone_pd' else X['etas'])
+            if not (OUT / 'runs' / 'stability' / f'{name}_eta{eta:g}' / 'metrics.csv').exists()]
+    todo.sort(key=lambda j: j[2])                # longest (smallest eta) first
+    fn = stability_job
+elif kind == 'critical_decay':
+    todo = [(OUT, name) for name in E['critical_decay']['games']
+            if not (OUT / 'data' / f'critical_decay_{name}.csv').exists()]
+    fn = critical_decay_job
 elif kind == 'conditional_bracket':
     X = E['conditional_bracket']
     todo = [(OUT, name, st, T) for T in X['temperatures'] for name in X['games'] for st in E['conditional']['starts']

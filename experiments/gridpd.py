@@ -825,6 +825,38 @@ def conditional_eta_job(job):
           freeze=1, temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=X['precision'] * T)
     return str(path)
 
+
+def critical_decay_job(job):
+    """job = (out, name): how far out in weight space defection lies. One learner, pretrained to walk to its D cell and
+    stay, faces the frozen stay-home player 2 with NO noise and weight decay a, for each a in
+    experiments.grid_pd.critical_decay.decays (all decays batched as separate rows is not possible, so one run each).
+    Gradient ascent then climbs J - (a / 2) |theta|^2: defection survives only if some defecting weights are cheap
+    enough. Writes data/critical_decay_{name}.csv (final shares, J, |theta|, and whether D was held throughout)."""
+    out, name = job
+    torch.set_num_threads(1)
+    E = settings()
+    X, CND = E['critical_decay'], E['conditional']
+    target = Path(out) / 'data' / f'critical_decay_{name}.csv'
+    if target.exists():
+        return str(target)
+    g = game(name, E)
+    eta = E['learning_rate']
+    home = pretrain_home(g, CND['seeds'], CND['pretrain_steps'], eta)
+    pre = train(with_table(g, defect_table(), g.name + '_defect'), CND['seeds'], CND['pretrain_steps'], eta,
+                measure_every=CND['pretrain_steps'], checkpoint_every=CND['pretrain_steps'])
+    learner = torch.as_tensor(pre['theta'][0][-1])
+    rows = []
+    for a in X['decays']:
+        r = train(g, CND['seeds'], X['steps'], eta, init=[learner, home[1]], freeze=1, weight_decay=a,
+                  measure_every=X['measure_every'], checkpoint_every=X['steps'])
+        m = r['metrics'].sort_values('step')
+        fin = m.iloc[-1]
+        rows.append(dict(game=name, decay=a, D_held=bool((m.D1 > .5).all()), D_final=fin.D1, C_final=fin.C1,
+                         N_final=fin.N1, J1_final=fin.J1, norm_start=float(np.linalg.norm(learner)),
+                         norm_final=float(np.linalg.norm(r['theta'][0][-1])), entropy_final=fin.entropy1))
+    pd.DataFrame(rows).to_csv(target, index=False)
+    return str(target)
+
 # ============================================================================ removing the outward drift of noisy weights
 
 def norm_path(out, name, mode, split, E=None):
@@ -1212,3 +1244,80 @@ def survival_job(job):
                              se=float(surv.std() / len(idx) ** .5)))
     pd.DataFrame(rows).to_csv(target, index=False)
     return str(target)
+
+# ============================================================================ step size against sharpness (edge of stability)
+
+def regularised_sharpness(game, w, opponent, a, tol=1e-5):
+    """Top eigenvalue of the Hessian of V = -J_1 + (a / 2) |w|^2 over the learner's weights w [P] (opponent [P] frozen):
+    a - lambda_min(Hessian of J_1), by Lanczos on exact Hessian-vector products. Gradient descent with step eta can
+    only settle at a minimum of V whose top eigenvalue is below 2 / eta."""
+    from scipy.sparse.linalg import LinearOperator, eigsh
+    P = game.n_params
+    mine = w.detach().clone().requires_grad_(True)
+    J = game.returns(game.policy(mine[None], 0), game.policy(opponent[None], 1))[0, 0]
+    g, = torch.autograd.grad(J, mine, create_graph=True)
+
+    def hv(v):
+        v = torch.as_tensor(v, dtype=torch.float64).reshape(-1)
+        out, = torch.autograd.grad(g, mine, grad_outputs=v, retain_graph=True)
+        return a * v.numpy() - out.detach().numpy()
+    op = LinearOperator((P, P), matvec=hv, dtype=np.float64)
+    return float(eigsh(op, k=1, which='LA', return_eigenvectors=False, tol=tol)[0])
+
+
+def stability_job(job):
+    """job = (out, name, eta): does gradient descent lose defection because the defecting minimum of the regularised
+    regret disappears (Morse), or because it is too sharp for the step size (edge of stability)?
+    One learner, pretrained to walk to its D cell and stay, faces the frozen stay-home player 2 with no noise and
+    weight decay a (all decays of experiments.grid_pd.stability, batched as rows). It descends V = -J_1 + (a/2)|w|^2
+    with step eta for steps x 0.3 / eta updates (the same flow time eta x t at every eta), measuring every
+    measure_every x 0.3 / eta. Each measurement records the shares, J_1, V, |w| and the sharpness lambda_max(Hessian V);
+    every update records whether V rose (a step that overshoots). Gradient flow (eta -> 0) decreases V monotonically,
+    so it can only lose D if D has no minimum; a larger step also loses minima sharper than 2 / eta.
+    Writes runs/stability/{name}_eta{eta}/metrics.csv and final.npz (final weights per decay)."""
+    out, name, eta = job
+    torch.set_num_threads(1)
+    E = settings()
+    X, CND = E['stability'], E['conditional']
+    path = Path(out) / 'runs' / 'stability' / f'{name}_eta{eta:g}'
+    if (path / 'metrics.csv').exists():
+        return str(path)
+    g = game(name, E)
+    home = pretrain_home(g, CND['seeds'], CND['pretrain_steps'], E['learning_rate'])
+    pre = train(with_table(g, defect_table(), g.name + '_defect'), CND['seeds'], CND['pretrain_steps'],
+                E['learning_rate'], measure_every=CND['pretrain_steps'], checkpoint_every=CND['pretrain_steps'])
+    decays = torch.tensor(X['decays'], dtype=torch.float64)[:, None]
+    K = len(X['decays'])
+    w = torch.as_tensor(pre['theta'][0][-1])[:1].repeat(K, 1)
+    opp = home[1][:1]
+    q = g.policy(opp, 1).detach().expand(K, -1, -1, -1)
+    k_scale = E['learning_rate'] / eta
+    steps, every = int(round(X['steps'] * k_scale)), int(round(X['measure_every'] * k_scale))
+    rows, V_prev = [], None
+    rises = torch.zeros(K, dtype=torch.long)
+    for k in range(steps + 1):
+        leaf = w.detach().requires_grad_(True)
+        p = g.policy(leaf, 0)
+        J = g.returns(p, q)[:, 0]
+        grad, = torch.autograd.grad(J.sum(), leaf)
+        V = (-J.detach() + 0.5 * decays[:, 0] * (w ** 2).sum(1))
+        if V_prev is not None:
+            rises += (V > V_prev + 1e-12).long()
+        V_prev = V
+        if k % every == 0 or k == steps:
+            m = measure_batch(g, p.detach(), q)
+            for j in range(K):
+                rows.append(dict(step=k, decay=float(decays[j]), eta=eta, J1=float(m['J1'][j]), V=float(V[j]),
+                                 C1=float(m['C1'][j]), D1=float(m['D1'][j]), N1=float(m['N1'][j]),
+                                 entropy1=float(m['entropy1'][j]), norm=float(w[j].norm()),
+                                 grad=float((grad[j] - decays[j, 0] * w[j]).norm()),
+                                 sharpness=regularised_sharpness(g, w[j], opp[0], float(decays[j])),
+                                 V_rises=int(rises[j])))
+            rises.zero_()
+        if k == steps:
+            break
+        w = w + eta * (grad - decays * w)
+    path.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path / 'final.npz', decays=decays[:, 0].numpy(), theta=w.numpy(), opponent=opp.numpy())
+    pd.DataFrame(rows).to_csv(path / 'metrics.csv', index=False)
+    return str(path)
