@@ -445,6 +445,22 @@ experiments:
       # out at the edge, so in at least 60 % of exits from D the largest S over the 20 updates before the exit is at
       # least 6.7. Alternative: exits are noise kicks from a basin below the edge (largest S before the exit under 6.7
       # in most exits). Control: at eta = 0.1 at most 1 of 8 chains leaves D within 300 updates.
+      # Results: at eta = 0.3, 17 of 23 exits from D (74 %) have S >= 6.7 within the 20 updates before (S up to 43):
+      # CORRECT. Control: at eta = 0.1 no chain leaves D in 300 updates: CORRECT. All six D starts leave D within 50
+      # updates at eta = 0.3. The eta = 0.1 D cloud (366 measurements) has median S 5.7, 10-90 % range 3.5-9.0; 34 % of
+      # it lies beyond 2 / 0.3 and none beyond 2 / 0.1. (The 10-checkpoint estimate in (a) above, 1 of 10, was too small
+      # a sample.) So the weak-prior loss IS the edge of stability, but of the noisy cloud: the noise holds the learner
+      # far from the noiseless minimum (S = 4.0), where the sharpness fluctuates widely.
+    exit_scan:                          # out of sample: the sharp fraction of the D cloud predicts the D share
+      game: zone_pd_d1
+      c: 5
+      temperature: 1.0e-3
+      etas: [0.2, 0.25]
+      # f(eta) = share of the eta = 0.1 D cloud (autopsy) with S > 2 / eta: 0 (0.1), 0.014 (0.15), 0.055 (0.2),
+      # 0.178 (0.25), 0.336 (0.3); observed D share 0.96-0.98 at f = 0 and 0.16-0.27 at f = 0.34.
+      # Predictions (before the runs), second-half D share, both starts: D(0.2) > D(0.25) > D(0.3); D(0.2) at least
+      # 0.5; D(0.25) between 0.2 and 0.9. (For reference, two simple maps from f to the D share: exit rate proportional
+      # to f gives 0.63 and 0.35; log odds linear in f gives 0.94 and 0.73.)
     exit_rate:                          # a parameter-free exit rate from the Witten-corrected curvature
       # At a D state with top Hessian eigenvalue S (eigenvector v), the step-eta update has stationary spread along v of
       # sigma^2 = T / (S (1 - eta S / 2)) (the Gibbs law of V - eta W; the learner decorrelates along v within 1-3 updates).
