@@ -336,6 +336,18 @@ experiments:
       # Result (1): DD 78.8 % of the time after the first quarter (the rest 'mixed'; no CC, CD or DC at all), rising by
       #   quarter 0.04 / 0.56 / 0.88 / 0.95; all 8 seeds in DD at the end. The 80 % threshold is missed narrowly
       #   (78.8 %); the end-state part is correct (8 / 8). At eta = 0.3: DD 55.5 %, CC 6 %, one-sided 7 %, mixed 31 %.
+    prior_steps:                        # the joint prior game (c = 50, T = 3e-4, a = 0.015) with larger and unequal steps
+      game: zone_pd_d1
+      temperature: 3.0e-4
+      runs: [[0.6, 0.6], [0.15, 0.6]]   # [eta_1, eta_2]; steps x 0.3 / min(eta), measured at the same diffusion times
+      # Predictions (before the runs and before the noiseless S_DD(a) sweep). At a = 0.015 exploitation has sharpness
+      # ~9.5 (interpolated, noiseless: 2 / S = 0.21), and the players' own sharpness at DD checkpoints of the eta = 0.3
+      # run is 4.2-5.8 (2 / S = 0.34-0.48). So a player can hold D against a defector if eta < ~0.34 and against a
+      # cooperator if eta < ~0.21; nobody can hold D at 0.6.
+      # (1) (0.6, 0.6): DD below 10 % of the time after the first quarter (eta = 0.3: 55.5 %, eta = 0.1: 78.8 %), and
+      #     each player has D > 0.5 less than 15 % of the time.
+      # (2) (0.15, 0.6): player 1 can hold D in every state, player 2 in none. After the first quarter player 1 has
+      #     D > 0.5 more than 70 % of the time and player 2 less than 15 %; DD below 10 %.
     cycle_eta:                          # the fixed-norm cooperation-defection cycle (notebook 15) at a smaller step
       game: zone_pd_d1
       mode: fixed

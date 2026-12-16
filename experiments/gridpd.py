@@ -1596,3 +1596,27 @@ def boundary_distance_job(job):
     path.parent.mkdir(parents=True, exist_ok=True)
     df.to_csv(path, index=False)
     return df
+
+
+def prior_steps_path(out, name, T, etas, split):
+    """Run folder of the joint prior game with per-player steps (eta_1, eta_2)."""
+    return Path(out) / 'runs' / 'prior' / f'{name}_T{T:g}_eta{etas[0]:g}_{etas[1]:g}_{split}'
+
+
+def prior_steps_job(job):
+    """job = (out, name, T, (eta_1, eta_2), split): `prior_eta_job` with a step of its own for each player, for
+    steps x 0.3 / min(eta) updates (the smaller-step player gets notebook 16's diffusion time)."""
+    out, name, T, etas, split = job
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['prior_scan']
+    seeds = E['seeds'] if split == 'discovery' else E['confirmation_seeds']
+    etas = tuple(float(e) for e in etas)
+    path = prior_steps_path(out, name, T, etas, split)
+    if (path / 'metrics.csv').exists():
+        return str(path)
+    k = E['learning_rate'] / min(etas)
+    train(game(name, E), seeds, int(round(X['steps'] * k)), etas, path=path,
+          measure_every=int(round(X['measure_every'] * k)), checkpoint_every=int(round(X['checkpoint_every'] * k)),
+          temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=X['precision'] * T)
+    return str(path)
