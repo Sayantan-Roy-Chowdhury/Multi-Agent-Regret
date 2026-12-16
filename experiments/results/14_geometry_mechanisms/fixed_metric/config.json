@@ -1,0 +1,191 @@
+{
+  "steps": 30000,
+  "eta": 0.03,
+  "metadata": [
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 0
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 1
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 2
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 3
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 4
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.9,
+      "seed": 5
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.98,
+      "seed": 0
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.98,
+      "seed": 1
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.98,
+      "seed": 2
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.98,
+      "seed": 3
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.98,
+      "seed": 4
+    },
+    {
+      "method": "ordinary",
+      "discount": 0.98,
+      "seed": 5
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 0
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 1
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 2
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 3
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 4
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.9,
+      "seed": 5
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.98,
+      "seed": 0
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.98,
+      "seed": 1
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.98,
+      "seed": 2
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.98,
+      "seed": 3
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.98,
+      "seed": 4
+    },
+    {
+      "method": "fixed_full",
+      "discount": 0.98,
+      "seed": 5
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 0
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 1
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 2
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 3
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 4
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.9,
+      "seed": 5
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.98,
+      "seed": 0
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.98,
+      "seed": 1
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.98,
+      "seed": 2
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.98,
+      "seed": 3
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.98,
+      "seed": 4
+    },
+    {
+      "method": "fixed_parameter_diagonal",
+      "discount": 0.98,
+      "seed": 5
+    }
+  ],
+  "affinity": [
+    0
+  ],
+  "threads": 1,
+  "description": "Fixed invertible parameter-coordinate control; identical initial MLPs."
+}
