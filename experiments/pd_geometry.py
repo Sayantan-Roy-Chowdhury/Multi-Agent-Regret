@@ -19,7 +19,10 @@ matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 torch.set_num_threads(1)
-torch.set_num_interop_threads(1)
+try:
+    torch.set_num_interop_threads(1)
+except RuntimeError:
+    pass  # An existing VS Code/Jupyter session may have initialized this pool.
 torch.set_default_dtype(torch.float64)
 WIDTH = 8
 D = 3 * WIDTH + 1
@@ -82,7 +85,7 @@ def validate():
     for name in GAMES:
         w = init(11).requires_grad_(True)
         r = values(w, name)[2]
-        assert float(r.min()) >= -1e-12
+        assert float(r.detach().min()) >= -1e-12
         g = field(w, name).detach()
         a, b, scale = matrices(name)
         p, q = policy(w[:D]), policy(w[D:])
@@ -90,13 +93,13 @@ def validate():
         dq, = torch.autograd.grad(q, w)
         advantage1 = q*(a[0,0]-a[1,0]) + (1-q)*(a[0,1]-a[1,1])
         advantage2 = p*(b[0,0]-b[0,1]) + (1-p)*(b[1,0]-b[1,1])
-        errs.append(float((g-(dp*advantage1+dq*advantage2)/scale).abs().max()))
+        errs.append(float((g-(dp*advantage1+dq*advantage2)/scale).detach().abs().max()))
         eps = 1e-5
         for k in [0,D-1,D,2*D-1]:
             v = torch.zeros_like(w); v[k] = eps
             player = int(k >= D)
             fd = (values(w+v,name)[0][player]-values(w-v,name)[0][player])/(2*eps*scale)
-            errs.append(float(abs(fd-g[k])))
+            errs.append(float(abs(fd-g[k]).detach()))
     pd_r = from_probs(torch.tensor(.3),torch.tensor(.7),'prisoners_dilemma')[2]
     assert torch.allclose(pd_r, torch.tensor([.3*1.7,.7*1.3])/5)
     assert float(from_probs(torch.tensor(0.),torch.tensor(0.),'prisoners_dilemma')[2].sum()) == 0
@@ -260,6 +263,33 @@ def saturation(states):
     return df,e
 
 
+def quadratic_predictions(states):
+    """Exact local quadratic prediction, including ULA discretization covariance.
+
+    This diagnoses drift vs curvature, not asymptotic LLC. Q must be positive
+    definite and eps*lambda_max(Q)<4. Nonsmooth branch crossings invalidate it.
+    """
+    rows=[]
+    for name in ['prisoners_dilemma','donation_pd','asymmetric_pd']:
+        for step in [0,4000]:
+            w=states[name][step][0].detach().requires_grad_(True)
+            f=lambda x: values(x,name)[2].sum()
+            g=torch.autograd.functional.jacobian(f,w).numpy()
+            h=torch.autograd.functional.hessian(f,w,vectorize=True).numpy()
+            nb,gamma,eps=100.,100.,.001
+            eig,vec=np.linalg.eigh(h); precision=nb*eig+gamma
+            assert precision.min()>0 and eps*precision.max()<4
+            ge=vec.T@g; mu=-nb*ge/precision
+            drift=nb*(ge@mu+.5*np.sum(eig*mu**2))
+            curvature=.5*nb*np.sum(eig/precision)
+            ula_curvature=.5*nb*np.sum(eig/(precision*(1-eps*precision/4)))
+            rows.append(dict(game=name,step=step,quadratic_gibbs=drift+curvature,quadratic_ula=drift+ula_curvature,
+                             drift=drift,curvature=curvature,linear_drift=-nb**2*np.sum(g*g)/gamma,
+                             min_precision=precision.min(),max_precision=precision.max()))
+    df=pd.DataFrame(rows);df.to_csv(OUT/'data'/'quadratic_predictions.csv',index=False)
+    return df
+
+
 def figures(train,geom,energy,interaction,sat):
     fig,axs=plt.subplots(1,3,figsize=(14,4),layout='constrained')
     for (name,method),d in train.groupby(['game','method']):
@@ -279,7 +309,11 @@ def figures(train,geom,energy,interaction,sat):
         im=ax.contourf(p,q,r,30,cmap='viridis');fig.colorbar(im,ax=ax)
         ax.set(xlabel='P1 probability of action 0',ylabel='P2 probability of action 0',title=name)
         d=train[(train.game==name)&(train.seed==0)&(train.method=='simultaneous')]
-        ax.plot(d.p,d.q,'w.-',lw=.8,ms=2)
+        if name == 'matching_pennies':
+            ax.scatter(d.p,d.q,c=d.step,cmap='autumn',s=12,edgecolors='white',linewidths=.25)
+            ax.set_title('matching_pennies: recorded checkpoints')
+        else:
+            ax.plot(d.p,d.q,'w.-',lw=.8,ms=2)
     fig.savefig(OUT/'figures'/'regret_landscapes.png',dpi=170);plt.close(fig)
 
 
