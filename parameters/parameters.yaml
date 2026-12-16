@@ -359,6 +359,22 @@ experiments:
       # within 10 points of eta = 0.3, both starts).
     conditional_prior_extra:
       runs: [[5, 0.1]]
+      # Checkpoint sharpness of the c = 5, eta = 0.3 run (home start): D checkpoints have median S 2.6 (10 of 11 below
+      # 2 / eta = 6.7) and return 0.99, C checkpoints S 0.08 and return 0.61. The defect start loses D too (D share
+      # 0.60 in the first quarter, 0.07-0.24 later) as |theta| inflates from 8 to 17. So both starts reach the same mix.
+    conditional_temperature:            # is the weak-prior loss of D an equilibrium (Gibbs) effect?
+      game: zone_pd_d1
+      c: 5
+      eta: 0.3
+      temperatures: [7.0e-4, 5.0e-4]
+      steps_scale: 2                    # 4000 updates: the radius relaxes in 1 / (eta c T) = 950-1330 updates
+      # Predictions (before the runs). With a fixed prior precision c the prior, and hence the radius sqrt(P / c) = 17,
+      # does not change with T; only the energy weight changes. If the c = 5 mix at T = 1e-3 (D 25 %, C 65 %) is the Gibbs
+      # law exp(J / T - c |theta|^2 / 2) with a temperature-independent volume term (the measured LLCs are ~0.1, so the
+      # lambda log T term is negligible), the log odds log(p_D / p_C) grow by (J_D - J_C) x (1 / T - 1000) =
+      # 0.39 x 429 = 167 nats at T = 7e-4: D share above 95 % in the second half at both temperatures (a sharp switch).
+      # If instead D share at T = 7e-4 is below 60 %, the mix is not the Gibbs law of V with a fixed volume term: the loss
+      # of D is dynamical (fast noise-driven exits from a fragile basin), not entropic in the equilibrium sense.
     stability_locator:                  # where does the interior D minimum disappear (Morse), at a small step?
       game: zone_pd_d1
       eta: 0.05

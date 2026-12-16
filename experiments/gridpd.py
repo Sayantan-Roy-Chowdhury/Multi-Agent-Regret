@@ -1376,12 +1376,13 @@ def norm_eta_job(job):
 def conditional_prior_job(job):
     """job = (out, name, start, T, eta, c): `conditional_eta_job` with prior precision c (weight decay c T) instead of
     experiments.grid_pd.conditional.precision. One learner against the frozen stay-home player 2, 8 noise streams."""
-    out, name, start, T, eta, c = job
+    out, name, start, T, eta, c, *rest = job
+    scale = rest[0] if rest else 1          # optional 7th element: run steps x scale updates
     torch.set_num_threads(1)
     E = settings()
     X = E['conditional']
     g = game(name, E)
-    path = Path(out) / 'runs' / 'conditional' / f'{name}_{start}_T{T:g}_eta{eta:g}_c{c:g}'
+    path = Path(out) / 'runs' / 'conditional' / (f'{name}_{start}_T{T:g}_eta{eta:g}_c{c:g}' + (f'_x{scale:g}' if scale != 1 else ''))
     if (path / 'metrics.csv').exists():
         return str(path)
     home = pretrain_home(g, X['seeds'], X['pretrain_steps'], E['learning_rate'])
@@ -1395,7 +1396,7 @@ def conditional_prior_job(job):
     init = [learner.repeat_interleave(copies, 0), home[1].repeat_interleave(copies, 0)]
     labels = [s * 100 + k for s in X['seeds'] for k in range(copies)]
     k = E['learning_rate'] / eta
-    steps, every = int(round(X['steps'] * k)), int(round(X['measure_every'] * k))
+    steps, every = int(round(X['steps'] * k * scale)), int(round(X['measure_every'] * k))
     train(g, labels, steps, eta, path=path, measure_every=every, checkpoint_every=steps // 6, init=init,
           init_note=f"learner pretrained '{start}', opponent stay-home, prior precision {c:g}",
           freeze=1, temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=c * T)
