@@ -306,6 +306,7 @@ experiments:
       games: [zone_pd_d1, zone_pd_mid_d2, zone_pd_wall_d1, zone_pd]
       etas: [0.3, 0.1, 0.03]            # the same flow time eta x steps at every eta
       wall_etas: [0.3]                  # wall layouts: only the default step (they hold D anyway)
+      bit_games: [zone_pd_d1_dbit, zone_pd_d1_cbit, zone_pd_d1_fbit]   # notebook 17's networks, at the default step only
       decays: [0.003, 0.01, 0.03, 0.1]
       steps: 1500                       # at eta = 0.3; scaled by 0.3 / eta
       measure_every: 50                 # likewise scaled
