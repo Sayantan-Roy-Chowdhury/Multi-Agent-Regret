@@ -808,8 +808,9 @@ def norm_job(job):
     path = norm_path(out, name, mode, split, E)
     if (path / 'metrics.csv').exists():
         return str(path)
+    noise_seed = E['noise']['noise_seed'] + (0 if split == 'discovery' else 1000)   # fresh noise for confirmation
     train(g, seeds, X['steps'], E['learning_rate'], path=path, measure_every=X['measure_every'],
-          checkpoint_every=X['checkpoint_every'], temperature=T, noise_seed=E['noise']['noise_seed'], **kwargs)
+          checkpoint_every=X['checkpoint_every'], temperature=T, noise_seed=noise_seed, **kwargs)
     return str(path)
 
 
@@ -894,122 +895,6 @@ def conditional_job(job):
           checkpoint_every=X['steps'] // 6, init=init,
           init_note=f"learner pretrained '{start}', opponent stay-home, {X['pretrain_steps']} steps",
           freeze=1, temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=X['precision'] * T)
-    return str(path)
-
-
-# ============================================================================ removing the outward drift of noisy weights
-
-def norm_path(out, name, mode, split, E=None):
-    """Run folder of a norm-control mode ('free' runs live with the noise sweep)."""
-    E = E or settings()
-    X = E['norm_control']
-    T = X['modes'][mode].get('temperature', X['temperature'])
-    if mode == 'free' and name in E['noise']['games']:
-        return run_path(out, 'noise', name, T, split)
-    return Path(out) / 'runs' / 'norm' / f'{name}_T{T:g}_{mode}_{split}'
-
-
-def norm_job(job):
-    """job = (out, name, mode, split): noisy learning from scratch with the norm control `mode` of
-    experiments.grid_pd.norm_control ('fixed' or 'decay')."""
-    out, name, mode, split = job
-    torch.set_num_threads(1)
-    E = settings()
-    X = E['norm_control']
-    kwargs = dict(X['modes'][mode])
-    T = kwargs.pop('temperature', X['temperature'])
-    seeds = E['seeds'] if split == 'discovery' else E['confirmation_seeds']
-    g = game(name, E)
-    path = norm_path(out, name, mode, split, E)
-    if (path / 'metrics.csv').exists():
-        return str(path)
-    train(g, seeds, X['steps'], E['learning_rate'], path=path, measure_every=X['measure_every'],
-          checkpoint_every=X['checkpoint_every'], temperature=T, noise_seed=E['noise']['noise_seed'], **kwargs)
-    return str(path)
-
-
-# ============================================================================ behaviour as a Markov chain: implied timescales
-
-def transition_counts(metrics, lag, states=None, after=0):
-    """Counts C[i, j] of state i at row k and state j at row k + lag, pooled over seeds (rows are the logged
-    measurements, so lag is in units of measure_every updates)."""
-    states = states or STATES
-    idx = {s: i for i, s in enumerate(states)}
-    C = np.zeros((len(states), len(states)))
-    for _, d in metrics[metrics.step >= after].groupby('seed'):
-        x = np.array([idx[s] for s in d.sort_values('step').state])
-        np.add.at(C, (x[:-lag], x[lag:]), 1)
-    return C
-
-
-def implied_timescales(metrics, lags, states=None, after=0, k=3):
-    """Markov-state-model estimate of the slow relaxation times of behaviour (in updates).
-
-    For noisy learning of one player against a frozen opponent the dynamics is reversible and these are
-    1 / (low-lying eigenvalues of the generator), i.e. of the Witten Laplacian of the player's regret. Here the
-    transition matrix is estimated at each lag on the states visited in both directions; a timescale that does
-    not change with the lag means the coarse behaviour labels are Markovian at that lag."""
-    states = states or STATES
-    dt = float(np.median(np.diff(np.sort(metrics.step.unique()))))
-    rows = []
-    for lag in lags:
-        C = transition_counts(metrics, lag, states, after)
-        keep = (C.sum(0) > 0) & (C.sum(1) > 0)
-        P = C[np.ix_(keep, keep)]
-        P = P / P.sum(1, keepdims=True)
-        ev = np.sort(np.abs(np.linalg.eigvals(P)))[::-1]
-        for j in range(1, min(k + 1, len(ev))):
-            t = -lag * dt / np.log(ev[j]) if 0 < ev[j] < 1 else np.inf
-            rows.append(dict(lag=lag * dt, index=j, eigenvalue=ev[j], timescale=t, n_states=int(keep.sum())))
-    return pd.DataFrame(rows)
-
-
-def hazard_by_age(eps, bins):
-    """Exit rate (per update) of state episodes as a function of the time already spent in the state.
-    Constant in age: memoryless (one metastable well, exponential residence). Falling with age: ageing."""
-    rows = []
-    for lo, hi in zip(bins[:-1], bins[1:]):
-        at_risk = eps[eps.duration >= lo]
-        exits = at_risk[(at_risk.duration < hi) & ~at_risk.censored]
-        exposure = np.minimum(at_risk.duration, hi).sum() - lo * len(at_risk)
-        rows.append(dict(age_from=lo, age_to=hi, at_risk=len(at_risk), exits=len(exits),
-                         hazard=len(exits) / exposure if exposure > 0 else np.nan))
-    return pd.DataFrame(rows)
-
-
-def defect_table():
-    """Stage payoffs that reward each player for being on its own D cell, whatever the other does."""
-    own = np.array([[0., 0., 0.], [1., 1., 1.], [0., 0., 0.]])
-    return np.stack([own, own.T], axis=-1)
-
-
-def prior_escape_job(job):
-    """job = (out, d, start, T): one learner (player 1) against a frozen stay-home player 2, with Langevin noise
-    and a Gaussian prior N(0, I / c) (weight decay c T), so that its stationary law is the tempered posterior
-    exp(-R_1 / T) N(0, I / c). The learner starts stay-home ('home') or go-to-D ('defect') pretrained."""
-    out, d, start, T = job
-    torch.set_num_threads(1)
-    E = settings()
-    X = E['escape']
-    Pr = X['prior']
-    g = escape_game(d, E)
-    path = Path(out) / 'runs' / 'escape_prior' / f'{g.name}_{start}_T{T:g}'
-    if (path / 'metrics.csv').exists():
-        return str(path)
-    home = pretrain_home(g, X['seeds'], X['pretrain_steps'], E['learning_rate'])
-    if start == 'defect':
-        run = train(with_table(g, defect_table(), g.name + '_defect'), X['seeds'], X['pretrain_steps'],
-                    E['learning_rate'], measure_every=X['pretrain_steps'], checkpoint_every=X['pretrain_steps'])
-        learner = torch.as_tensor(run['theta'][0][-1])
-    else:
-        learner = home[0]
-    copies = X['copies']
-    init = [learner.repeat_interleave(copies, 0), home[1].repeat_interleave(copies, 0)]
-    labels = [s * 100 + c for s in X['seeds'] for c in range(copies)]
-    train(g, labels, Pr['steps'], E['learning_rate'], path=path, measure_every=X['measure_every'],
-          checkpoint_every=Pr['steps'] // 4, init=init,
-          init_note=f"learner pretrained '{start}', opponent stay-home, {X['pretrain_steps']} steps",
-          freeze=1, temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=Pr['precision'] * T)
     return str(path)
 
 
@@ -1152,4 +1037,135 @@ def cones_job(job):
     target = Path(out) / 'data' / f'cones_{name}_r{scale:g}.csv'
     if not target.exists():
         behaviour_cones(game(name, E), X['samples'], scale=scale, batch=200, seed=X['seed']).to_csv(target, index=False)
+    return str(target)
+
+
+def canonical_policy(game, player, behaviour):
+    """Deterministic policy [1, H, S, 5] of one player: 'C' stays wherever it is; 'D' walks straight from home to
+    its D cell (same column) and stays there, staying put anywhere else."""
+    H, S = game.horizon, game.S
+    pi = torch.zeros(1, H, S, 5, dtype=torch.float64)
+    pi[..., 4] = 1.
+    if behaviour == 'D':
+        (dr, dc), = game.goals[player]['D']
+        own = game.cells[game.cell_of[player]]                        # [S, 2]
+        hr, hc = game.start[player]
+        between = (own[:, 1] == hc) & (own[:, 0] > dr) & (own[:, 0] <= hr) if dr < hr else np.zeros(S, bool)
+        idx = torch.as_tensor(np.where(between)[0])
+        pi[0, :, idx, :] = 0.
+        pi[0, :, idx, 0] = 1.                                          # up
+    return pi
+
+
+def canonical_payoffs(game):
+    """Exact J, B and R of player 1 for the canonical C / D policies of both players."""
+    rows = []
+    with torch.no_grad():
+        for a in 'CD':
+            for b in 'CD':
+                p, q = canonical_policy(game, 0, a), canonical_policy(game, 1, b)
+                J, B = game.returns(p, q)[0], game.best_values(p, q)[0]
+                rows.append(dict(profile=a + b, J1=float(J[0]), J2=float(J[1]), R1=float(B[0] - J[0]),
+                                 R2=float(B[1] - J[1])))
+    return pd.DataFrame(rows)
+
+
+def llc_dd_job(job):
+    """job = (out, name): DD equilibria (defect pretraining, then the PD itself at T = 0), then the local
+    learning coefficient of each player's own regret over its own weights, and the own-Hessian extremes."""
+    out, name = job
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['llc_dd']
+    target = Path(out) / 'data' / f'llc_dd_{name}.csv'
+    if target.exists():
+        return str(target)
+    g = game(name, E)
+    eta = E['learning_rate']
+    pre = train(with_table(g, defect_table(), g.name + '_defect'), X['seeds'], X['pretrain_steps'], eta,
+                measure_every=X['pretrain_steps'], checkpoint_every=X['pretrain_steps'])
+    init = [torch.as_tensor(pre['theta'][i][-1]) for i in range(2)]
+    run = train(g, X['seeds'], X['settle_steps'], eta, init=init, init_note='defect pretraining',
+                measure_every=X['settle_steps'], checkpoint_every=X['settle_steps'])
+    fin = run['metrics'][run['metrics'].step == X['settle_steps']].set_index('seed')
+    rows = []
+    for j, seed in enumerate(X['seeds']):
+        z = joint(torch.as_tensor(run['theta'][0][-1][j]), torch.as_tensor(run['theta'][1][-1][j]))
+        est = langevin_llc(g, z, ['R1', 'R2'], ['p1', 'p2'], chains=X['chains'], n_beta=X['n_beta'],
+                           gamma=X['gamma'], eps=X['step_size'], burn_in=X['burn_in'], draws=X['draws'], seed=seed)
+        est = est[((est.f == 'R1') & (est.block == 'p1')) | ((est.f == 'R2') & (est.block == 'p2'))]
+        for _, e in est.iterrows():
+            i = int(e.f[1]) - 1
+            top, bottom, gn = own_hessian_extremes(g, z, i, k=2)
+            rows.append(dict(layout=name, seed=seed, player=i + 1, llc=e.llc, se=e.se, regret=e.f_star,
+                             grad_norm=e.grad_norm, D_share=fin.loc[seed, f'D{i + 1}'],
+                             entropy=fin.loc[seed, f'entropy{i + 1}'], top_eig=float(np.max(top)),
+                             bottom_eig=float(np.min(bottom)),
+                             norm=float(np.linalg.norm(run['theta'][i][-1][j]))))
+    pd.DataFrame(rows).to_csv(target, index=False)
+    return str(target)
+
+
+def one_step_survival(game, thetas, opponent, T, eta, n_kicks=4, seed=0, radius=None):
+    """Probability that one noise step of the learning dynamics (no drift), sqrt(2 eta T) xi, projected back to
+    the sphere |theta| = radius, leaves player 1's behaviour (C / D / N / mixed) unchanged, for each row of
+    `thetas` [K, P] against a fixed opponent [P]. A geometric estimate of how thick a behaviour region is at
+    the scale of one learning step: 1 - survival predicts the exit rate per update when the drift is weak."""
+    gen = torch.Generator().manual_seed(seed)
+    th = torch.as_tensor(thetas, dtype=torch.float64)
+    K = th.shape[0]
+    opp = torch.as_tensor(opponent, dtype=torch.float64).reshape(1, -1)
+    with torch.no_grad():
+        def label(x):
+            m = measure_batch(game, game.policy(x, 0), game.policy(opp.expand(x.shape[0], -1), 1))
+            return np.select([m['C1'] > .5, m['D1'] > .5, m['N1'] > .5], ['C', 'D', 'N'], 'mixed')
+        base = label(th)
+        same = np.zeros(K)
+        for _ in range(n_kicks):
+            x = th + (2 * eta * T) ** .5 * torch.randn(th.shape, generator=gen, dtype=torch.float64)
+            if radius is not None:
+                x = radius * x / x.norm(dim=1, keepdim=True)
+            same += label(x) == base
+    return base, same / n_kicks
+
+
+def sphere_samples(game, E=None):
+    """The uniform samples of player 1's direction used by sphere_cones_job (same seed and batching)."""
+    E = E or settings()
+    S = E['sphere']
+    gen = torch.Generator().manual_seed(S['cone_seed'])
+    out = []
+    for start in range(0, S['cone_samples'], 200):
+        k = min(200, S['cone_samples'] - start)
+        x = [S['radius'] * torch.randn(k, game.n_params, generator=gen, dtype=torch.float64) / game.n_params ** .5
+             for _ in range(2)]
+        out.append(x[0])
+    return torch.cat(out)
+
+
+def survival_job(job):
+    """job = (out, name): one-step survival of the C and D regions of the sphere samples, at each sphere
+    temperature (pure geometry: one noise step, no drift)."""
+    out, name = job
+    torch.set_num_threads(1)
+    E = settings()
+    S = E['sphere']
+    target = Path(out) / 'data' / f'sphere_survival_{name}.csv'
+    if target.exists():
+        return str(target)
+    g = game(name, E)
+    opp = stay_home_opponent(g, 0, E)
+    th = sphere_samples(g, E)
+    df = pd.read_csv(Path(out) / 'data' / f'sphere_cones_{name}.csv')
+    lab = np.select([df.C1 > .5, df.D1 > .5, df.N1 > .5], ['C', 'D', 'N'], 'mixed')
+    rows = []
+    for b in ['C', 'D']:
+        idx = np.where(lab == b)[0][:S['survival_samples']]
+        for T in S['temperatures']:
+            base, surv = one_step_survival(g, th[idx], opp, T, E['learning_rate'], n_kicks=S['survival_kicks'],
+                                           radius=S['radius'])
+            rows.append(dict(layout=name, behaviour=b, T=T, n=len(idx), relabel_agrees=float(np.mean(base == b)),
+                             exit_probability=float(1 - surv.mean()),
+                             se=float(surv.std() / len(idx) ** .5)))
+    pd.DataFrame(rows).to_csv(target, index=False)
     return str(target)

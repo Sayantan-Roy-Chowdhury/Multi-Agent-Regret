@@ -1,10 +1,10 @@
 """Background sweeps for notebooks 15+ (finished runs are cached and skipped). Run from experiments/:
-    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|norm|layout|map_control|prior_scan|sphere|cones discovery|confirmation"""
+    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|norm|layout|map_control|confirm|cycle_confirm|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
 import os, sys
 for k in ['OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS']:
     os.environ[k] = '1'
 from core import results_dir
-from gridpd import settings, noise_job, construct_job, geometry_job, escape_job, conditional_job, norm_job, norm_path, prior_job, prior_path, sphere_job, sphere_cones_job, cones_job, run_pool, run_path
+from gridpd import settings, noise_job, construct_job, geometry_job, escape_job, conditional_job, norm_job, norm_path, prior_job, prior_path, sphere_job, sphere_cones_job, cones_job, llc_dd_job, survival_job, run_pool, run_path
 
 kind, split = sys.argv[1], sys.argv[2]
 E = settings()
@@ -19,8 +19,9 @@ elif kind == 'construct':
     todo = [j for j in jobs if not (run_path(OUT, 'construct', f'construct_{j[2]}_d{j[1]}', j[3], split)
                                     / 'metrics.csv').exists()]
     fn = construct_job
-elif kind in ('norm', 'layout', 'map_control'):
+elif kind in ('norm', 'layout', 'map_control', 'confirm', 'cycle_confirm'):
     X = E['norm_control'] if kind == 'norm' else E[kind]
+    split = 'confirmation' if kind in ('confirm', 'cycle_confirm') else split
     todo = [(OUT, name, mode, split) for mode in X['modes'] for name in X['games']
             if not (norm_path(OUT, name, mode, split, E) / 'metrics.csv').exists()]
     fn = norm_job
@@ -36,6 +37,12 @@ elif kind == 'sphere':
     todo = [(OUT, name, T) for T in X['temperatures'] for name in X['games']
             if not (OUT / 'runs' / 'sphere' / f'{name}_T{T:g}' / 'metrics.csv').exists()]
     fn = sphere_job
+elif kind == 'survival':
+    todo = [(OUT, name) for name in E['sphere']['games'] if not (OUT / 'data' / f'sphere_survival_{name}.csv').exists()]
+    fn = survival_job
+elif kind == 'llc_dd':
+    todo = [(OUT, name) for name in E['llc_dd']['games'] if not (OUT / 'data' / f'llc_dd_{name}.csv').exists()]
+    fn = llc_dd_job
 elif kind == 'cones':
     X = E['cones']
     todo = [(OUT, name, r) for r in X['scales'] for name in X['games']

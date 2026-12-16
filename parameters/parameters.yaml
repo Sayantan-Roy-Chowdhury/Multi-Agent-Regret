@@ -274,6 +274,12 @@ experiments:
     layout:                             # wall-D vs interior-D at the same distance, with the prior and without
       games: [zone_pd_wall_d1, zone_pd_mid_d2]
       modes: [decay, free]              # modes of norm_control, at its temperature
+    confirm:                            # the wall-vs-interior result on fresh seeds (confirmation_seeds)
+      games: [zone_pd, zone_pd_wall_d1, zone_pd_d1, zone_pd_mid_d2]
+      modes: [free, decay]
+    cycle_confirm:                      # fresh seeds for the fixed-norm cooperation-defection cycle (notebook 15 section 4)
+      games: [zone_pd_d1]
+      modes: [fixed]
     map_control:                        # weight decay without noise: is cooperation a prior (norm) effect or an entropic one?
       games: [zone_pd_d1, zone_pd_mid_d2, zone_pd, zone_pd_wall_d1]
       modes: [decay_only]
@@ -281,9 +287,9 @@ experiments:
       # Langevin with weight decay c T samples exp(J_1 / T) N(0, I / c): exactly reversible, so its stationary law is
       # the ground state of the Witten Laplacian of the learner's regret (plus prior). Two starts per layout test
       # whether the long-run behaviour is a property of that law or of where the learner started.
-      games: [zone_pd_d1, zone_pd_wall_d1, zone_pd_mid_d2, zone_pd]
+      games: [zone_pd_d1, zone_pd_wall_d1]   # the d = 1 pair: identical canonical payoffs, D interior vs on the wall
       starts: [home, defect]            # learner pretrained to stay home (C) or to go to its D cell and stay
-      temperatures: [1.0e-3]
+      temperatures: [1.0e-4, 3.0e-4, 1.0e-3, 3.0e-3]   # the prior scan's grid
       precision: 50.0                   # c: weight decay c T; pure-noise stationary norm sqrt(P / c) = 5.3
       pretrain_steps: 300
       seeds: [0]
@@ -310,4 +316,17 @@ experiments:
       measure_every: 10
       cone_samples: 12000
       cone_seed: 1
+      survival_samples: 150             # C and D samples kicked by one noise step (no drift)
+      survival_kicks: 4
+    llc_dd:                             # LLC of each player's own regret at a DD equilibrium: wall vs interior D
+      games: [zone_pd, zone_pd_wall_d1, zone_pd_d1, zone_pd_mid_d2]
+      seeds: [0, 1, 2, 3]
+      pretrain_steps: 300               # go-to-D pretraining, then the PD itself at T = 0
+      settle_steps: 500
+      n_beta: 100.0                     # estimator settings of notebook 11
+      gamma: 100.0
+      step_size: 1.0e-3
+      chains: 4
+      burn_in: 100
+      draws: 400
     processes: 4
