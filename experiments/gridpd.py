@@ -284,8 +284,9 @@ def train(game, seeds, steps, eta, path=None, measure_every=50, checkpoint_every
     dimension (|theta|^2 grows by 2 eta T P per step). norm='sphere' keeps every |theta_i| at its initial value:
     Langevin on a sphere, whose stationary law (opponent frozen) has density ~ exp(J_i / T) on the sphere.
     Player i of seed s is initialised with torch seed 2s + i (as in core.py). Cached in `path`."""
-    config = dict(game=game.name, seeds=list(seeds), steps=steps, eta=eta, measure_every=measure_every,
-                  checkpoint_every=checkpoint_every, init=init_note, freeze=freeze)
+    etas = tuple(float(e) for e in eta) if isinstance(eta, (list, tuple)) else (eta, eta)   # per-player steps
+    config = dict(game=game.name, seeds=list(seeds), steps=steps, eta=list(etas) if isinstance(eta, (list, tuple)) else eta,
+                  measure_every=measure_every, checkpoint_every=checkpoint_every, init=init_note, freeze=freeze)
     if temperature:
         config.update(temperature=temperature, noise_seed=noise_seed)
     if weight_decay:
@@ -326,11 +327,11 @@ def train(game, seeds, steps, eta, path=None, measure_every=50, checkpoint_every
                 ck[i].append(th[i].numpy().copy())
         if k == steps:
             break
-        step = [eta * (g - weight_decay * t) for g, t in zip((g1, g2), th)]
+        step = [e * (g - weight_decay * t) for e, g, t in zip(etas, (g1, g2), th)]
         target = [(t + s).norm(dim=1, keepdim=True) for t, s in zip(th, step)]   # noiseless norms
         if temperature:
-            step = [s + (2 * eta * temperature) ** .5 * torch.randn(s.shape, generator=gen, dtype=torch.float64)
-                    for s in step]
+            step = [s + (2 * e * temperature) ** .5 * torch.randn(s.shape, generator=gen, dtype=torch.float64)
+                    for e, s in zip(etas, step)]
         new = [t + s for t, s in zip(th, step)]
         if norm == 'fixed':
             new = [x * (r / x.norm(dim=1, keepdim=True)) for x, r in zip(new, target)]
@@ -1400,4 +1401,35 @@ def conditional_prior_job(job):
     train(g, labels, steps, eta, path=path, measure_every=every, checkpoint_every=steps // 6, init=init,
           init_note=f"learner pretrained '{start}', opponent stay-home, prior precision {c:g}",
           freeze=1, temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=c * T)
+    return str(path)
+
+
+def asym_eta_path(out, name, etas, a, T=0.0):
+    tag = f'{name}_eta{etas[0]:g}_{etas[1]:g}_a{a:g}' + (f'_T{T:g}' if T else '')
+    return Path(out) / 'runs' / 'asym' / tag
+
+
+def asym_eta_job(job):
+    """job = (out, name, (eta1, eta2), a[, T]): two learners, both pretrained to go to their D cell and stay (the DD
+    start), descend their own regularised regrets V_i = -J_i + (a / 2)|theta_i|^2 with their own step sizes, without
+    noise (or with Langevin noise at temperature T). If each player's defecting basin has sharpness S ~ kappa a, the
+    edge of stability says a player can keep defecting only if eta_i S < 2: with eta1 S < 2 < eta2 S, player 1
+    should keep defecting while player 2 is thrown out of D, an exploiter and a sucker made by the step sizes alone."""
+    out, name, etas, a, *rest = job
+    T = rest[0] if rest else 0.0
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['asym_eta']
+    g = game(name, E)
+    path = asym_eta_path(out, name, etas, a, T)
+    if (path / 'metrics.csv').exists():
+        return str(path)
+    seeds = X['seeds']
+    pre = train(with_table(g, defect_table(), g.name + '_defect'), seeds, X['pretrain_steps'], E['learning_rate'],
+                measure_every=X['pretrain_steps'], checkpoint_every=X['pretrain_steps'])
+    init = [torch.as_tensor(pre['theta'][i][-1]) for i in range(2)]
+    k = E['learning_rate'] / min(etas)
+    steps, every = int(round(X['steps'] * k)), int(round(X['measure_every'] * k))
+    train(g, seeds, steps, list(etas), path=path, measure_every=every, checkpoint_every=steps // 6, init=init,
+          init_note='both pretrained to defect', temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=a)
     return str(path)
