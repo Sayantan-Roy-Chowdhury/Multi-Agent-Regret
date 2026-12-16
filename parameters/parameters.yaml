@@ -351,6 +351,14 @@ experiments:
       # c = 5  (a = 0.005, S ~ 4.0):  eta S = 1.2 < 2 -> D held: D share above 90 % after the first half, both starts.
       # c = 25 (a = 0.025, S ~ 13.5): eta = 0.3 -> eta S = 4.0 > 2 -> D share well below the c = 5 run (under 80 %) with
       #   switching; eta = 0.1 -> eta S = 1.35 < 2 -> D share above 90 %, both starts.
+      # Result for c = 5, eta = 0.3, home start (before the other runs finished): D only 27 % (C 65 %, 18 switches per
+      # chain): the c = 5 prediction FAILED. Explanation offered before more runs: with a weak prior the noise holds the
+      # weights at |theta| ~ sqrt(P / c) = 17 (the D minimum sits at 6), where interior defection is a vanishing share of
+      # weight space (cones: 0 of 3000 random interior networks defect at |theta| = 15): an entropic loss, not a
+      # stability one. Prediction from that explanation: at c = 5 a smaller step does NOT restore D (eta = 0.1 D share
+      # within 10 points of eta = 0.3, both starts).
+    conditional_prior_extra:
+      runs: [[5, 0.1]]
     stability_locator:                  # where does the interior D minimum disappear (Morse), at a small step?
       game: zone_pd_d1
       eta: 0.05

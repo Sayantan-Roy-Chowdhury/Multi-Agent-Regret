@@ -82,7 +82,10 @@ Two tests were pre-registered:
     steps.
 - **Fresh seeds.** Three new pretrained pairs per interior layout. Prediction:
   η = 0.3 holds D if and only if the sharpness measured at η = 0.1 is below 6.7.
-  *Result in notebook 18; section 9 below has the count.*
+  - **9 of 9 correct** in `zone_pd_d1`, where every seed lands on a defecting
+    minimum of the same sharpness (2.6 / 7.2 / 15.3).
+  - In the d = 2 interior layout, the defect pretraining did not produce a
+    defector for the fresh seeds, so those runs do not test the criterion.
 
 ## 3. Why it is sharp: two adjacent decisions pull on the same weights
 
