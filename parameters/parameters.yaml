@@ -405,6 +405,14 @@ experiments:
       decays: [0.003, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04]
       eta: 0.05                         # small, so that no DD minimum is lost to the step
       steps: 9000                       # flow time 450, as in the stability sweep
+      # Results so far (seed 0; S_exploit from the stability sweeps at the same decays):
+      #   a      S_DD (P1 / P2)   D share at the DD minimum   S_exploit (D share)   S_exploit / S_DD
+      #   0.003  1.56 / 1.71      0.97                        2.56 (0.99)           1.6
+      #   0.01   4.10 / 4.12      0.90                        7.22 (0.97)           1.8
+      #   0.015  5.28 / 5.29      0.84                        9.80 (0.95)           1.9
+      #   0.02   6.01 / 6.02      0.76                        11.97 (0.93)          2.0
+      #   Mutual defection is 1.6-2x flatter than exploitation at every decay so far, and its D share falls faster with a.
+      #   a = 0.025, 0.03, 0.04 pending.
     asym_eta2:                          # the stability map with both sharpnesses (a = 0.01): S_DD = 4.1, S_exploit = 7.2
       decay: 0.01
       runs: [[[0.1, 0.6], DD], [[0.6, 0.1], DD], [[0.6, 0.6], DD], [[0.3, 0.6], DD], [[0.3, 0.3], DC], [[0.1, 0.1], DC]]
@@ -478,6 +486,11 @@ experiments:
       # Predictions (before the runs), second-half D share, both starts: D(0.2) > D(0.25) > D(0.3); D(0.2) at least
       # 0.5; D(0.25) between 0.2 and 0.9. (For reference, two simple maps from f to the D share: exit rate proportional
       # to f gives 0.63 and 0.35; log odds linear in f gives 0.94 and 0.73.)
+      # Result (eta = 0.2, second half): D share 0.45 (home start) / 0.44 (defect start), 6.5-8 switches per chain.
+      #   D(0.2) > D(0.3) holds; D(0.2) >= 0.5 FAILED (narrowly), and both reference maps (0.63, 0.94) are too high. The
+      #   D checkpoints at eta = 0.2 have median S 3.7-4.2 and none above 2 / 0.2 = 10: as at eta = 0.3, only the flat
+      #   part of the D cloud is occupied, and the share of the eta = 0.1 cloud past the edge (5.5 %) underestimates the
+      #   loss. eta = 0.25 pending.
     exit_rate:                          # a parameter-free exit rate from the Witten-corrected curvature
       # At a D state with top Hessian eigenvalue S (eigenvector v), the step-eta update has stationary spread along v of
       # sigma^2 = T / (S (1 - eta S / 2)) (the Gibbs law of V - eta W; the learner decorrelates along v within 1-3 updates).
