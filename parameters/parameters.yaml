@@ -342,6 +342,15 @@ experiments:
       # DD -> CC jumps are ejections at the edge of stability, then at eta = 0.1 (2 / eta = 20) DD is stable: the DD
       # share rises above the 33-38 % of eta = 0.3, direct DD -> CC jumps per seed fall below CC -> DD ones or vanish,
       # and the entropy production at lag 1 falls below the 0.033-0.037 of eta = 0.3.
+    conditional_prior:                  # out-of-sample test of eta * S(a) < 2: the same T, other prior precisions c (a = c T)
+      game: zone_pd_d1
+      temperature: 1.0e-3               # where c = 50 (a = 0.05, beyond the Morse point 0.045) gives C 100 %
+      runs: [[5, 0.3], [25, 0.3], [25, 0.1]]   # [c, eta], both starts each
+      # Predictions (before the runs), from the noiseless sharpness S(a) of the interior D minimum, interpolated
+      # log-log between the measured 2.56 (a = 0.003), 7.22 (0.01) and 15.26 (0.03):
+      # c = 5  (a = 0.005, S ~ 4.0):  eta S = 1.2 < 2 -> D held: D share above 90 % after the first half, both starts.
+      # c = 25 (a = 0.025, S ~ 13.5): eta = 0.3 -> eta S = 4.0 > 2 -> D share well below the c = 5 run (under 80 %) with
+      #   switching; eta = 0.1 -> eta S = 1.35 < 2 -> D share above 90 %, both starts.
     stability_locator:                  # where does the interior D minimum disappear (Morse), at a small step?
       game: zone_pd_d1
       eta: 0.05

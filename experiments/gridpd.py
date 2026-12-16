@@ -1371,3 +1371,32 @@ def norm_eta_job(job):
     train(game(name, E), seeds, int(round(X['steps'] * k)), eta, path=path, measure_every=int(round(X['measure_every'] * k)),
           checkpoint_every=int(round(X['checkpoint_every'] * k)), temperature=T, noise_seed=noise_seed, **kwargs)
     return str(path)
+
+
+def conditional_prior_job(job):
+    """job = (out, name, start, T, eta, c): `conditional_eta_job` with prior precision c (weight decay c T) instead of
+    experiments.grid_pd.conditional.precision. One learner against the frozen stay-home player 2, 8 noise streams."""
+    out, name, start, T, eta, c = job
+    torch.set_num_threads(1)
+    E = settings()
+    X = E['conditional']
+    g = game(name, E)
+    path = Path(out) / 'runs' / 'conditional' / f'{name}_{start}_T{T:g}_eta{eta:g}_c{c:g}'
+    if (path / 'metrics.csv').exists():
+        return str(path)
+    home = pretrain_home(g, X['seeds'], X['pretrain_steps'], E['learning_rate'])
+    if start == 'defect':
+        run = train(with_table(g, defect_table(), g.name + '_defect'), X['seeds'], X['pretrain_steps'],
+                    E['learning_rate'], measure_every=X['pretrain_steps'], checkpoint_every=X['pretrain_steps'])
+        learner = torch.as_tensor(run['theta'][0][-1])
+    else:
+        learner = home[0]
+    copies = X['copies']
+    init = [learner.repeat_interleave(copies, 0), home[1].repeat_interleave(copies, 0)]
+    labels = [s * 100 + k for s in X['seeds'] for k in range(copies)]
+    k = E['learning_rate'] / eta
+    steps, every = int(round(X['steps'] * k)), int(round(X['measure_every'] * k))
+    train(g, labels, steps, eta, path=path, measure_every=every, checkpoint_every=steps // 6, init=init,
+          init_note=f"learner pretrained '{start}', opponent stay-home, prior precision {c:g}",
+          freeze=1, temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=c * T)
+    return str(path)
