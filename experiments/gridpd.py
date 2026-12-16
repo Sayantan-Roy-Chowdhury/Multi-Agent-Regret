@@ -58,7 +58,8 @@ class GridGame:
     reward: str = 'terminal'                 # 'terminal' or 'every'
     gamma: float = 1.0
     walls: tuple = ()
-    observe: str = 'full'                    # 'full', 'blind', or 'full+d' / 'full+c' (adds an on-own-D / on-own-C bit)
+    observe: str = 'full'                    # 'full', 'blind', or 'full+d' / 'full+c' / 'full+far' (adds one bit:
+                                             # on own D cell / on own C cell / two rows below own start)
     widths: tuple = (32, 32)
     torch_cache: dict = field(default_factory=dict, repr=False)
 
@@ -89,7 +90,7 @@ class GridGame:
         self.scale = self.range * paid                       # J, B, R are in units of the payoff range
         self.steps_paid = steps_paid
         self.stage = self.table[self.label[0][c1], self.label[1][c2]] / self.scale   # [S, 2], paid on arrival
-        self.n_inputs = {'full': 5, 'blind': 3, 'full+d': 6, 'full+c': 6}[self.observe]
+        self.n_inputs = {'full': 5, 'blind': 3, 'full+d': 6, 'full+c': 6, 'full+far': 6}[self.observe]
 
     # ------------------------------------------------------------------ torch tensors (cached)
     def T(self, name):
@@ -115,6 +116,10 @@ class GridGame:
             if self.observe in ('full+d', 'full+c'):     # one extra bit: is the player on its own D (or C) cell?
                 code = D if self.observe == 'full+d' else C
                 parts.append((self.label[player][self.cell_of[player]] == code).astype(float)[:, None])
+            elif self.observe == 'full+far':              # control: a bit for a cell that does not separate C from D
+                far = (self.start[player][0] + 2, self.start[player][1])
+                cells = self.cells[self.cell_of[player]]
+                parts.append(((cells[:, 0] == far[0]) & (cells[:, 1] == far[1])).astype(float)[:, None])
             rows.append(np.concatenate(parts, axis=1))
         return torch.as_tensor(np.concatenate(rows), dtype=torch.float64)
 
@@ -1129,9 +1134,9 @@ def llc_dd_job(job):
     rows = []
     for j, seed in enumerate(X['seeds']):
         z = joint(torch.as_tensor(run['theta'][0][-1][j]), torch.as_tensor(run['theta'][1][-1][j]))
-        est = langevin_llc(g, z, ['R1', 'R2'], ['p1', 'p2'], chains=X['chains'], n_beta=X['n_beta'],
-                           gamma=X['gamma'], eps=X['step_size'], burn_in=X['burn_in'], draws=X['draws'], seed=seed)
-        est = est[((est.f == 'R1') & (est.block == 'p1')) | ((est.f == 'R2') & (est.block == 'p2'))]
+        est = pd.concat([langevin_llc(g, z, [f'R{i}'], [f'p{i}'], chains=X['chains'], n_beta=X['n_beta'],
+                                      gamma=X['gamma'], eps=X['step_size'], burn_in=X['burn_in'], draws=X['draws'],
+                                      seed=seed) for i in (1, 2)], ignore_index=True)   # own regret, own weights
         for _, e in est.iterrows():
             i = int(e.f[1]) - 1
             top, bottom, gn = own_hessian_extremes(g, z, i, k=2)

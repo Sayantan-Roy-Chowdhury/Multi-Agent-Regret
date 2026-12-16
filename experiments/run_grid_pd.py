@@ -1,5 +1,5 @@
 """Background sweeps for notebooks 15+ (finished runs are cached and skipped). Run from experiments/:
-    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|conditional_eta|norm|layout|map_control|confirm|cycle_confirm|representation|rep_cones|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
+    taskset -c 12-15 python3 run_grid_pd.py noise|construct|geometry|escape|conditional|conditional_bracket|conditional_eta|norm|layout|map_control|confirm|cycle_confirm|representation|rep_cones|prior_scan|sphere|cones|survival|llc_dd discovery|confirmation"""
 import os, sys
 for k in ['OMP_NUM_THREADS', 'MKL_NUM_THREADS', 'OPENBLAS_NUM_THREADS']:
     os.environ[k] = '1'
@@ -56,6 +56,11 @@ elif kind == 'cones':
 elif kind == 'conditional':
     X = E['conditional']
     todo = [(OUT, name, st, T) for T in X['temperatures'] for name in X['games'] for st in X['starts']
+            if not (OUT / 'runs' / 'conditional' / f'{name}_{st}_T{T:g}' / 'metrics.csv').exists()]
+    fn = conditional_job
+elif kind == 'conditional_bracket':
+    X = E['conditional_bracket']
+    todo = [(OUT, name, st, T) for T in X['temperatures'] for name in X['games'] for st in E['conditional']['starts']
             if not (OUT / 'runs' / 'conditional' / f'{name}_{st}_T{T:g}' / 'metrics.csv').exists()]
     fn = conditional_job
 elif kind == 'conditional_eta':
