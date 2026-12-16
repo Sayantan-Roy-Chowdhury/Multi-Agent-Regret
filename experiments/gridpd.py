@@ -1407,8 +1407,8 @@ def conditional_prior_job(job):
     return str(path)
 
 
-def asym_eta_path(out, name, etas, a, T=0.0):
-    tag = f'{name}_eta{etas[0]:g}_{etas[1]:g}_a{a:g}' + (f'_T{T:g}' if T else '')
+def asym_eta_path(out, name, etas, a, T=0.0, start='DD'):
+    tag = f'{name}_eta{etas[0]:g}_{etas[1]:g}_a{a:g}' + (f'_T{T:g}' if T else '') + ('' if start == 'DD' else f'_{start}')
     return Path(out) / 'runs' / 'asym' / tag
 
 
@@ -1420,21 +1420,25 @@ def asym_eta_job(job):
     should keep defecting while player 2 is thrown out of D, an exploiter and a sucker made by the step sizes alone."""
     out, name, etas, a, *rest = job
     T = rest[0] if rest else 0.0
+    start = rest[1] if len(rest) > 1 else 'DD'  # 'DD': both pretrained defectors; 'DC': player 2 pretrained stay-home
     torch.set_num_threads(1)
     E = settings()
     X = E['asym_eta']
     g = game(name, E)
-    path = asym_eta_path(out, name, etas, a, T)
+    path = asym_eta_path(out, name, etas, a, T, start)
     if (path / 'metrics.csv').exists():
         return str(path)
     seeds = X['seeds']
     pre = train(with_table(g, defect_table(), g.name + '_defect'), seeds, X['pretrain_steps'], E['learning_rate'],
                 measure_every=X['pretrain_steps'], checkpoint_every=X['pretrain_steps'])
     init = [torch.as_tensor(pre['theta'][i][-1]) for i in range(2)]
+    if start == 'DC':
+        init[1] = pretrain_home(g, seeds, X['pretrain_steps'], E['learning_rate'])[1]
     k = E['learning_rate'] / min(etas)
     steps, every = int(round(X['steps'] * k)), int(round(X['measure_every'] * k))
     train(g, seeds, steps, list(etas), path=path, measure_every=every, checkpoint_every=steps // 6, init=init,
-          init_note='both pretrained to defect', temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=a)
+          init_note='both pretrained to defect' if start == 'DD' else 'player 1 pretrained to defect, player 2 to stay home',
+          temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=a)
     return str(path)
 
 
