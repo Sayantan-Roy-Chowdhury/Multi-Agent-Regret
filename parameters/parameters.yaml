@@ -333,6 +333,9 @@ experiments:
       #     least 6 of 8 seeds in DD at the end.
       # (2) T = 1e-3, eta = 0.05 (eta = 0.3: CC 60 %, NN 34 %, DD 0 %): DD dominates if the D minimum still exists at
       #     decay 0.05 with sharpness below 2/0.05 = 40 (the stability locator decides), and stays absent otherwise.
+      # Result (1): DD 78.8 % of the time after the first quarter (the rest 'mixed'; no CC, CD or DC at all), rising by
+      #   quarter 0.04 / 0.56 / 0.88 / 0.95; all 8 seeds in DD at the end. The 80 % threshold is missed narrowly
+      #   (78.8 %); the end-state part is correct (8 / 8). At eta = 0.3: DD 55.5 %, CC 6 %, one-sided 7 %, mixed 31 %.
     cycle_eta:                          # the fixed-norm cooperation-defection cycle (notebook 15) at a smaller step
       game: zone_pd_d1
       mode: fixed
@@ -357,6 +360,9 @@ experiments:
       # weight space (cones: 0 of 3000 random interior networks defect at |theta| = 15): an entropic loss, not a
       # stability one. Prediction from that explanation: at c = 5 a smaller step does NOT restore D (eta = 0.1 D share
       # within 10 points of eta = 0.3, both starts).
+      # Results for c = 25 (T = 1e-3, a = 0.025): eta = 0.1 -> D share 1.00 in the second half from both starts (8 / 8
+      # chains each), return 0.95: CORRECT. eta = 0.3, home start -> D share 0.42 with 88 switches per chain: CORRECT.
+      # c = 5, eta = 0.3, defect start -> D share 0.16: the c = 5 prediction fails from both starts.
     conditional_prior_extra:
       runs: [[5, 0.1]]
       # Checkpoint sharpness of the c = 5, eta = 0.3 run (home start): D checkpoints have median S 2.6 (10 of 11 below

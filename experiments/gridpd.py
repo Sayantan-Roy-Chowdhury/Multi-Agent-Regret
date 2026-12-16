@@ -1248,14 +1248,17 @@ def survival_job(job):
 
 # ============================================================================ step size against sharpness (edge of stability)
 
-def regularised_sharpness(game, w, opponent, a, tol=1e-5):
+def regularised_sharpness(game, w, opponent, a, tol=1e-5, player=0):
     """Top eigenvalue of the Hessian of V = -J_1 + (a / 2) |w|^2 over the learner's weights w [P] (opponent [P] frozen):
     a - lambda_min(Hessian of J_1), by Lanczos on exact Hessian-vector products. Gradient descent with step eta can
     only settle at a minimum of V whose top eigenvalue is below 2 / eta."""
     from scipy.sparse.linalg import LinearOperator, eigsh
     P = game.n_params
     mine = w.detach().clone().requires_grad_(True)
-    J = game.returns(game.policy(mine[None], 0), game.policy(opponent[None], 1))[0, 0]
+    if player == 0:
+        J = game.returns(game.policy(mine[None], 0), game.policy(opponent[None], 1))[0, 0]
+    else:                                        # w is player 2's weights, opponent is player 1's
+        J = game.returns(game.policy(opponent[None], 0), game.policy(mine[None], 1))[0, 1]
     g, = torch.autograd.grad(J, mine, create_graph=True)
 
     def hv(v):
@@ -1433,3 +1436,30 @@ def asym_eta_job(job):
     train(g, seeds, steps, list(etas), path=path, measure_every=every, checkpoint_every=steps // 6, init=init,
           init_note='both pretrained to defect', temperature=T, noise_seed=E['noise']['noise_seed'], weight_decay=a)
     return str(path)
+
+
+def joint_update_spectrum(game, th1, th2, a, etas, k=4, tol=1e-6):
+    """Largest-modulus eigenvalues of the linearised joint update of two learners, M = I - D J_F, where
+    F(theta) = (-grad_1 J_1 + a theta_1, -grad_2 J_2 + a theta_2) is the simultaneous regret-descent field,
+    J_F its Jacobian (own Hessians on the diagonal blocks, cross-player derivatives off it) and D = diag(eta_1 I,
+    eta_2 I). Simultaneous gradient descent can settle near the profile only if every |eigenvalue| < 1. For one
+    learner (cross blocks zero) this is |1 - eta_i lambda| < 1, i.e. eta_i lambda_max < 2; the cross blocks, and their
+    antisymmetric (rotational) part, move the eigenvalues off that. Computed with ARPACK on vector-Jacobian products
+    (the eigenvalues of M and of its transpose coincide). Returns a complex array sorted by decreasing modulus."""
+    from scipy.sparse.linalg import LinearOperator, eigs
+    P = game.n_params
+    x1, x2 = (t.detach().clone().reshape(-1).requires_grad_(True) for t in (th1, th2))
+    J = game.returns(game.policy(x1[None], 0), game.policy(x2[None], 1))[0]
+    g1, = torch.autograd.grad(J[0], x1, create_graph=True)
+    g2, = torch.autograd.grad(J[1], x2, create_graph=True)
+    d = np.concatenate([np.full(P, etas[0]), np.full(P, etas[1])])
+
+    def mt(u):                                   # M^T u = u - J_F^T (D u)
+        w = torch.as_tensor(d * np.asarray(u).reshape(-1), dtype=torch.float64)
+        s = -(g1 @ w[:P] + g2 @ w[P:])
+        v1, v2 = torch.autograd.grad(s, (x1, x2), retain_graph=True)
+        jt = torch.cat([v1, v2]).detach().numpy() + a * w.numpy()
+        return np.asarray(u).reshape(-1) - jt
+    op = LinearOperator((2 * P, 2 * P), matvec=mt, dtype=np.float64)
+    ev = eigs(op, k=k, which='LM', return_eigenvectors=False, tol=tol)
+    return ev[np.argsort(-np.abs(ev))]
