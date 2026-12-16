@@ -395,6 +395,13 @@ experiments:
       #     0.1 and 0.3. If that is (0.3 - 0.1) x (tr H_D - tr H_C) / 4, then tr H_D - tr H_C = 80-110. Prediction: the
       #     median Hutchinson trace of the Hessian of V is 80-110 higher at defecting than at cooperating checkpoints.
       #     If the difference is under 30, (b) is rejected.
+      # Results (10 C and 10 D checkpoints per run, home starts, 30 Hutchinson probes):
+      # (a) REJECTED: S > 6.7 at 1 of 10 D checkpoints at eta = 0.1 and 1 of 10 at eta = 0.3. The D states of the eta = 0.1
+      #     chains are sharper (median S 4.6 against 2.5) but still mostly below 6.7.
+      # (b) REJECTED: median trace of the Hessian of V is 12.6 (D) vs 7.3 (C) at eta = 0.1 and 9.4 vs 7.1 at eta = 0.3, a
+      #     difference of 2-5 (the decay alone gives P a = 7.07): the curvature is still rank one.
+      # So at c = 5 the step decides (D 96-98 % at eta = 0.1, 16-27 % at 0.3) below the edge measured by lambda_max, and
+      # not through the first-order Witten weight.
     conditional_temperature:            # is the weak-prior loss of D an equilibrium (Gibbs) effect?
       game: zone_pd_d1
       c: 5
@@ -408,6 +415,18 @@ experiments:
       # 0.39 x 429 = 167 nats at T = 7e-4: D share above 95 % in the second half at both temperatures (a sharp switch).
       # If instead D share at T = 7e-4 is below 60 %, the mix is not the Gibbs law of V with a fixed volume term: the loss
       # of D is dynamical (fast noise-driven exits from a fragile basin), not entropic in the equilibrium sense.
+      # Results (eta = 0.3, home start, second half): T = 7e-4 -> D share 0.17 (0 / 8 chains mostly D); T = 5e-4 -> 0.64
+      # (6 / 8); T = 1e-3 -> 0.27. The Gibbs prediction (above 95 % at both) FAILED: log odds moved by about +1.5 nats,
+      # not +167. With the step test (eta = 0.1 -> D 96-98 % at T = 1e-3) this says the eta = 0.3 learner at c = 5 is
+      # not sampling the continuum Gibbs law: the step, not the volume, removes D.
+    exit_autopsy:                       # what happens to the learner when it leaves D at c = 5, eta = 0.3?
+      # Start: the 8 final D states of the c = 5, eta = 0.1 run (T = 1e-3, |theta| ~ 17, all D). Run eta = 0.3 Langevin at
+      # the same T and decay for 300 updates (and eta = 0.1 as a control), measuring the shares every update and the
+      # sharpness S of V every 5 updates.
+      # Predictions (before the run). EoS-transient hypothesis: the eta = 0.3 learner sharpens inside D and is thrown
+      # out at the edge, so in at least 60 % of exits from D the largest S over the 20 updates before the exit is at
+      # least 6.7. Alternative: exits are noise kicks from a basin below the edge (largest S before the exit under 6.7
+      # in most exits). Control: at eta = 0.1 at most 1 of 8 chains leaves D within 300 updates.
     stability_locator:                  # where does the interior D minimum disappear (Morse), at a small step?
       game: zone_pd_d1
       eta: 0.05
