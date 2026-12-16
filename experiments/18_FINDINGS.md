@@ -171,17 +171,36 @@ ground state of the Witten Laplacian −T²Δ + W with W = ¼‖∇V‖² − (T
       and 101 switches per chain.
     - The defecting checkpoints of the η = 0.3 run have median sharpness 12.6,
       far past the edge.
-  - **c = 5 (a = 0.005, S ≈ 4): the prediction failed.** It said D above 90 % at
-    η = 0.3. The result was D 27 % (home start) and 16 % (defect start).
-    - Here the defecting checkpoints are *not* past the edge: median sharpness
-      2.6, 10 of 11 below 2/η.
-    - They also earn far more: return 0.99 against 0.61 at home.
-    - The noise inflates the weights to the prior's radius √(P/c) ≈ 17, against
-      6 at the noiseless minimum.
-    - The chain obeys detailed balance (entropy production 0.008 per sampled
-      step, real spectrum) and mixes quickly.
-    - So a second way of losing defection appears at weak priors. Section 9
-      lists the tests that tell its explanations apart.
+  - **c = 5 (a = 0.005, S ≈ 4): the prediction failed. Follow-up tests traced
+    the failure to the same edge, reached through the noise.** The prediction
+    said D above 90 % at η = 0.3. The result was D 27 % (home start) and 16 %
+    (defect start), although defecting pays far more (return 0.99 against 0.61
+    at home).
+    - **It is a step-size effect.** At η = 0.1, with the same T, prior and
+      diffusion time, the learner defects 96 % and 98 % of the time.
+    - **It is not the Gibbs law.** With c fixed, lowering T to 7×10⁻⁴ and
+      5×10⁻⁴ should have raised the log odds of D by 167 and 390 nats. They
+      moved by −0.6 and +1.6 (D 17 % and 64 %).
+    - **The noise carries the weights to where defection is sharp.** At c = 5 the
+      noise holds the weights at the prior's radius √(P/c) ≈ 17, against 6 at
+      the noiseless minimum. There the sharpness of the defecting cloud
+      fluctuates widely. In the η = 0.1 chains its median is 5.7 (10–90 %:
+      3.5–9.0), and 34 % of the time it is above 2/0.3.
+    - **Autopsy of the exits.** Restarted at η = 0.3 from the η = 0.1 states,
+      all 6 defecting chains left D within 50 updates. 17 of 23 exits (74 %;
+      the recorded prediction was at least 60 %) came within 20 updates of a
+      sharpness of at least 6.7. At η = 0.1 none of the 8 chains left D
+      (prediction: at most 1), although the sharpness swung between 2 and 14.
+    - **The exits are not thermal.** Along the sharpest direction the D
+      boundary lies 0.1–0.4 away. That is 7–10 standard deviations of the
+      Witten-corrected spread, so escape by noise alone would take about 10⁶
+      updates. A parameter-free exit rate that added "certain exit whenever
+      ηS ≥ 2" also failed (section 7). Single crossings of the edge are
+      survived; exits follow sustained spells past it.
+    - The defecting checkpoints of the η = 0.3 run look flat (median 2.6, 10 of
+      11 below 2/η) only because they are the survivors.
+    - So at weak priors defection is lost to the edge of stability of the noisy
+      cloud rather than of the noiseless minimum.
 - **The step's correction is the Witten potential.** To first order in η, the
   stationary law of the update is
 
@@ -269,7 +288,11 @@ player's own sharpness against its own step.
 | D is lost at exactly 1.1× and 1.25× the critical step 2/S | Onset exact, but at a = 0.03 the learner self-stabilises inside D |
 | The finite step penalises steep regions, ∝ exp[(J − η‖∇J‖²/4)/T] (an early sign error) | The correct first-order law involves the Witten potential and drains *sharp* basins |
 | Late switches are an angular clock on the growing sphere (notebook 15) | Switching rate flat while the norm grows; late switches are label flicker |
-| With a weak prior (c = 5, a = 0.005, ηS ≈ 1.2) the learner keeps defecting above 90 % | D 16–27 %; the defecting states are stable for the step and better paid, so a second mechanism acts at weak priors (section 9) |
+| With a weak prior (c = 5, a = 0.005, ηS ≈ 1.2) the learner keeps defecting above 90 % | D 16–27 %: the noise holds the weights where the defecting cloud is often past the edge (section 5) |
+| c = 5: the loss of D is entropic, so D at η = 0.1 stays within 10 points of η = 0.3 | D 96–98 % at η = 0.1: a step-size effect |
+| c = 5: the mix is the Gibbs law with a T-independent volume term (log odds of D +167 nats at T = 7×10⁻⁴) | −0.6 and +1.6 nats at 7×10⁻⁴ and 5×10⁻⁴ |
+| c = 5: (a) the defecting valley has a sharp rim; (b) the first-order Witten weight e^{−η tr H/4} penalises D | (a) 1 of 10 checkpoints above 6.7 (too small a sample; the autopsy found 34 %); (b) tr H of D exceeds that of C by only 2–5 |
+| Parameter-free exit rate: thermal crossing along the top eigenvector, plus certain exit whenever ηS ≥ 2 | Failed in 4 of 5 runs: thermal escape is negligible (d/σ ≈ 7–10) and single crossings of the edge are survived |
 | Two learners at η = 0.1, T = 3×10⁻⁴: DD above 80 % after the first quarter | 78.8 %, rising to 95 % in the last quarter; 8 of 8 seeds DD at the end |
 
 ## 8. Limits and relation to known results

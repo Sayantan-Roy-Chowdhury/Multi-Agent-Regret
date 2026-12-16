@@ -486,6 +486,14 @@ experiments:
       # Predictions (before measuring d), averaging p over D checkpoints:
       # c = 5, eta = 0.3 (observed mean D episode 56-69 updates): predicted 1 / p within a factor 5 of 60 updates.
       # c = 5, eta = 0.1 and c = 25, eta = 0.1 (D held for thousands of updates): predicted 1 / p above 1000 updates.
+      # Result (197 D checkpoints): FAILED in 4 of 5 runs.
+      #   c = 5, eta = 0.3: 1 / p = 11 updates (observed 56-69: a factor 5.5). The whole rate comes from the 1 of 11
+      #     checkpoints past the edge; the thermal term alone gives 1 / p = 7e5 updates (median d / sigma = 6.9).
+      #   eta = 0.1: c = 5 defect start 1e15 (held); c = 5 home 45, c = 25 home 40, c = 25 defect 47 (failed). Each failing
+      #     rate comes from the 1 of 45-48 checkpoints past the edge, counted as a certain exit; the chains never left D.
+      #   So (i) thermal escape across the D boundary along the sharpest direction is negligible (median d / sigma
+      #   7-10), and (ii) one checkpoint past 2 / eta is not an exit: brief spells past the edge are survived, and the
+      #   exits at eta = 0.3 follow sustained spells (exit_autopsy: 74 % preceded by S >= 6.7 within 20 updates).
     stability_locator:                  # where does the interior D minimum disappear (Morse), at a small step?
       game: zone_pd_d1
       eta: 0.05
