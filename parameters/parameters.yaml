@@ -427,6 +427,14 @@ experiments:
       # out at the edge, so in at least 60 % of exits from D the largest S over the 20 updates before the exit is at
       # least 6.7. Alternative: exits are noise kicks from a basin below the edge (largest S before the exit under 6.7
       # in most exits). Control: at eta = 0.1 at most 1 of 8 chains leaves D within 300 updates.
+    exit_rate:                          # a parameter-free exit rate from the Witten-corrected curvature
+      # At a D state with top Hessian eigenvalue S (eigenvector v), the step-eta update has stationary spread along v of
+      # sigma^2 = T / (S (1 - eta S / 2)) (the Gibbs law of V - eta W; the learner decorrelates along v within 1-3 updates).
+      # If the learner leaves D when it crosses the D boundary along v, at distances d+ and d- (measured by line search
+      # along +-v), the exit probability per update is p = Phi(-d+ / sigma) + Phi(-d- / sigma).
+      # Predictions (before measuring d), averaging p over D checkpoints:
+      # c = 5, eta = 0.3 (observed mean D episode 56-69 updates): predicted 1 / p within a factor 5 of 60 updates.
+      # c = 5, eta = 0.1 and c = 25, eta = 0.1 (D held for thousands of updates): predicted 1 / p above 1000 updates.
     stability_locator:                  # where does the interior D minimum disappear (Morse), at a small step?
       game: zone_pd_d1
       eta: 0.05
