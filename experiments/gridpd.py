@@ -1497,3 +1497,102 @@ def dd_sharpness_job(job):
     path.mkdir(parents=True, exist_ok=True)
     (path / 'result.json').write_text(json.dumps(res, indent=2))
     return res
+
+
+def exit_autopsy_job(job):
+    """job = (out, eta, steps, every): start from the 8 final states of the weak-prior conditional run
+    (zone_pd_d1, stay-home start, T = 1e-3, c = 5, eta = 0.1) and continue the same Langevin chain with step eta for
+    `steps` updates, measuring the shares every update and the learner's sharpness every `every` updates. Shows what
+    the sharpness does just before the learner leaves D. Cached as runs/autopsy/autopsy_eta{eta}.csv."""
+    out, eta, steps, every = job
+    torch.set_num_threads(1)
+    path = Path(out) / 'runs' / 'autopsy' / f'autopsy_eta{eta:g}.csv'
+    if path.exists():
+        return pd.read_csv(path)
+    T, a = 1e-3, 0.005
+    E = settings()
+    src = load(Path(out) / 'runs' / 'conditional' / 'zone_pd_d1_home_T0.001_eta0.1_c5')
+    g = game('zone_pd_d1', E)
+    w = torch.as_tensor(src['theta'][0][-1]).clone()
+    opp = torch.as_tensor(src['theta'][1][-1]).clone()
+    gen = torch.Generator().manual_seed(12345)
+    rows = []
+    for k in range(steps + 1):
+        leaf = w.detach().requires_grad_(True)
+        p, q = g.policy(leaf, 0), g.policy(opp, 1)
+        J = g.returns(p, q)[:, 0]
+        grad, = torch.autograd.grad(J.sum(), leaf)
+        m = measure_batch(g, p.detach(), q)
+        for j in range(w.shape[0]):
+            r = dict(step=k, chain=j, D1=float(m['D1'][j]), C1=float(m['C1'][j]), J1=float(m['J1'][j]),
+                     norm=float(w[j].norm()), V=float(-J[j] + 0.5 * a * (w[j] ** 2).sum()))
+            if k % every == 0:
+                r['S'] = regularised_sharpness(g, w[j], opp[j], a, tol=1e-3)
+            rows.append(r)
+        if k == steps:
+            break
+        w = w + eta * (grad - a * w) + (2 * eta * T) ** .5 * torch.randn(w.shape, generator=gen, dtype=torch.float64)
+    d = pd.DataFrame(rows)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    d.to_csv(path, index=False)
+    return d
+
+
+def boundary_distance_job(job):
+    """job = (out, T): at every D checkpoint of the conditional runs listed below, the top eigenvalue S and eigenvector
+    v of the Hessian of V, and the distances d+ and d- along +v and -v at which the D share falls to 0.5. With the
+    Witten-corrected spread sigma^2 = T / (S (1 - eta S / 2)) along v, Phi(-d+ / sigma) + Phi(-d- / sigma) is the chance
+    per update of being pushed across the D boundary along v (1 when eta S >= 2). Cached as
+    runs/autopsy/boundary_distances.csv."""
+    from scipy.sparse.linalg import LinearOperator, eigsh
+    from scipy.stats import norm as Normal
+    out, T = job
+    torch.set_num_threads(1)
+    path = Path(out) / 'runs' / 'autopsy' / 'boundary_distances.csv'
+    if path.exists():
+        return pd.read_csv(path)
+    E = settings()
+    g = game('zone_pd_d1', E)
+    P = g.n_params
+    runs = [('zone_pd_d1_home_T0.001_eta0.3_c5', 5), ('zone_pd_d1_home_T0.001_eta0.1_c5', 5),
+            ('zone_pd_d1_defect_T0.001_eta0.1_c5', 5), ('zone_pd_d1_home_T0.001_eta0.1_c25', 25),
+            ('zone_pd_d1_defect_T0.001_eta0.1_c25', 25)]
+    ts = np.concatenate([np.arange(0.002, 0.1, 0.002), np.arange(0.1, 1.0, 0.01)])
+    rows = []
+    for name, c in runs:
+        a = c * T
+        run = load(Path(out) / 'runs' / 'conditional' / name)
+        for k, step in enumerate(run['steps']):
+            if step == 0:
+                continue
+            for j, s in enumerate(run['config']['seeds']):
+                th1, th2 = (torch.as_tensor(run['theta'][i][k, j]) for i in range(2))
+                q = g.policy(th2[None], 1)
+                if measure_batch(g, g.policy(th1[None], 0), q)['D1'][0] <= .5:
+                    continue
+                x = th1.clone().requires_grad_(True)
+                J = g.returns(g.policy(x[None], 0), q)[0, 0]
+                gr, = torch.autograd.grad(J, x, create_graph=True)
+
+                def hv(v):
+                    v = torch.as_tensor(np.asarray(v).reshape(-1), dtype=torch.float64)
+                    o, = torch.autograd.grad(gr, x, grad_outputs=v, retain_graph=True)
+                    return a * v.numpy() - o.detach().numpy()
+                lam, vec = eigsh(LinearOperator((P, P), matvec=hv, dtype=np.float64), k=1, which='LA', tol=1e-4)
+                S, v = float(lam[0]), torch.as_tensor(vec[:, 0])
+                d = {}
+                for sign in (1, -1):
+                    W = th1[None] + sign * torch.as_tensor(ts)[:, None] * v[None]
+                    D1 = measure_batch(g, g.policy(W, 0), q.expand(len(ts), *q.shape[1:]))['D1']
+                    hit = np.nonzero(D1 <= .5)[0]
+                    d[sign] = float(ts[hit[0]]) if len(hit) else np.inf
+                row = dict(run=name, c=c, step=step, seed=s, S=S, d_plus=d[1], d_minus=d[-1])
+                for eta in (0.1, 0.3):
+                    k2 = S * (1 - eta * S / 2)
+                    row[f'p_exit_eta{eta:g}'] = 1.0 if k2 <= 0 else float(
+                        Normal.cdf(-d[1] / np.sqrt(T / k2)) + Normal.cdf(-d[-1] / np.sqrt(T / k2)))
+                rows.append(row)
+    df = pd.DataFrame(rows)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    df.to_csv(path, index=False)
+    return df
