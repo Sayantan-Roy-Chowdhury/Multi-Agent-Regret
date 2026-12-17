@@ -361,6 +361,15 @@ experiments:
       # (1) both players defect less than 10 % of the time (c = 50, T = 3e-4, eta = 0.1, a = 0.015: 78.8 %);
       # (2) exactly one player defects at least 25 % of the time, and at least 3 times as often as both;
       # (3) at the end at least 5 of 8 seeds have exactly one defector (a = 0.015: 0 of 8).
+      # Result (2026-12-16, 12000 updates per run; control a = 0.015: both defect 78.8 %, 8 / 8 seeds end in DD):
+      #   c = 100, T = 3e-4: both defect 0 %, exactly one 0 %, 0 / 8 seeds end with one defector. (1) held; (2) and (3)
+      #     FAILED. All 8 seeds settle in the same symmetric soft profile: each player starts at home and drifts to D
+      #     over the episode (P(on D) 0.12 after move 1, 0.36 after move 8), regret 0.25 each, weight norm about 4.5.
+      #   c = 30, T = 1e-3: both defect 0 %, exactly one 22 % (by quarter 0 / 2.5 / 26 / 38 %, still rising), 5 / 8 seeds
+      #     end with one defector (3 clearly: D 0.75-0.80 against 0.30-0.37), no role swaps in any seed. (1) and (3) held;
+      #     (2) FAILED (22 % < 25 %).
+      #   Mutual defection vanishes with its minimum, as predicted. One-sided defection appears only by a slow symmetry
+      #   breaking out of the symmetric soft profile: not at all at T = 3e-4 in 12000 updates, under way at T = 1e-3.
     cycle_eta:                          # the fixed-norm cooperation-defection cycle (notebook 15) at a smaller step
       game: zone_pd_d1
       mode: fixed
@@ -370,6 +379,10 @@ experiments:
       # DD -> CC jumps are ejections at the edge of stability, then at eta = 0.1 (2 / eta = 20) DD is stable: the DD
       # share rises above the 33-38 % of eta = 0.3, direct DD -> CC jumps per seed fall below CC -> DD ones or vanish,
       # and the entropy production at lag 1 falls below the 0.033-0.037 of eta = 0.3.
+      # Result (2026-12-16, 8 discovery seeds, counted from update 3000 = the diffusion time of update 1000 at eta = 0.3):
+      #   DD 93.3 % (eta = 0.3: 33 / 38 %); direct DD -> CC jumps 0 in every seed (eta = 0.3: 23 and 19); entropy
+      #   production 0.000 (0.037 / 0.033); all 8 seeds end in DD, and 8 of the 9 DD episodes last to the end. All three
+      #   predictions held: at eta = 0.1 mutual defection is absorbing, and the cycle is gone.
     conditional_prior:                  # out-of-sample test of eta * S(a) < 2: the same T, other prior precisions c (a = c T)
       game: zone_pd_d1
       temperature: 1.0e-3               # where c = 50 (a = 0.05, beyond the Morse point 0.045) gives C 100 %
