@@ -119,11 +119,18 @@ smap.round(3)
 ''')
 
 md(r'''
-**Why.** Against a defector, D pays $P = 0.2$ per step (payoffs scaled to [0, 1]), and staying home pays $S = 0$.
-Against a stay-home partner, D pays $T = 1$ and home pays $R = 0.6$. So the gaps that hold each decision in place are
-smaller against a defector: 0.2 instead of 0.4 between D and home, and 0.2 instead of 1 between D and leaving it.
-At the minimum the payoff gradient balances the weight decay. With smaller stakes the same decay acts like a larger
-one, and the sharpness grows sublinearly in the decay.
+**Why.** The payoffs (scaled to [0, 1]) that hold the two defecting decisions in place are smaller against a defector:
+
+| decision | against a stay-home partner | against a defector |
+|---|---|---|
+| leave home for D | $T - R = 0.4$ per step | $P - S = 0.2$ |
+| stay on D rather than step off it | $T - 0 = 1$ | $P - 0 = 0.2$ |
+
+Scaling every payoff by $k$ scales the payoff part of $V$ by $k$, so $S(k, a) = k\,S(1, a/k)$. Because the sharpness
+grows sublinearly in the decay (log-log slope 0.7–0.85 for exploitation), smaller stakes give a flatter minimum. This
+gives the direction only. No single factor $k$ maps the exploitation curve onto the mutual-defection curve at every
+decay: the two minima sit at different inputs (the partner stands on another cell), and the two decisions lose
+different fractions of their stakes.
 ''')
 
 code(r'''
@@ -278,6 +285,129 @@ if show:
     axes[0, 0].set_ylabel('D share (mean over 8 seeds, IQR band)')
     fig.tight_layout()
     save_figure(fig, FIG, 'noisy_steps')
+    plt.show()
+''')
+
+md(r'''
+## 6. Where only exploitation has a minimum, the Prisoner's Dilemma plays like chicken
+
+§2 shows that the mutual-defection minimum disappears at a smaller decay than the exploitation minimum (seed 0, no
+noise):
+* mutual defection has a minimum up to $a = 0.02$ (D share 0.76, $S = 6.0$) and none from $a = 0.025$;
+* exploitation has one up to $a = 0.04$ ($S = 17.1$) and none at $a = 0.05$.
+
+From the DD start at $a = 0.025$ the symmetric pair splits: one player keeps defecting (D 0.80, $S = 9.5$) and the
+other retreats (D 0.30). At $a = 0.03$ both retreat.
+
+So for $0.025 \le a < 0.045$ each player's regularised regret has a minimum at one-sided defection and none at mutual
+defection. If both learners can hold exploitation ($\eta S_{\text{exploit}} < 2$), each should defect only while the
+other does not. That is the structure of a game of chicken, not of a Prisoner's Dilemma.
+
+**Test.** Both learners start from scratch, with Langevin noise and prior precision $c$, so the decay is
+$a = cT = 0.03$, and step $\eta = 0.1$, where $\eta S_{\text{exploit}} = 0.1 \times 15.3 = 1.5 < 2$. Two runs:
+* $T = 3\times10^{-4}$ with $c = 100$;
+* $T = 10^{-3}$ with $c = 30$.
+
+The control is notebook 18's run with $c = 50$, $T = 3\times10^{-4}$ and $\eta = 0.1$, so $a = 0.015$, where mutual
+defection has a minimum ($S = 5.3$). There both players defected 78.8 % of the time after the first quarter, and all
+8 seeds ended in DD.
+
+**Predictions** (recorded in `parameters.yaml`, `morse_chicken`, before the runs), for each run after the first quarter,
+where a player "defects" when its D share is above 0.5:
+1. both players defect less than 10 % of the time;
+2. exactly one player defects at least 25 % of the time, and at least 3 times as often as both;
+3. at the end, at least 5 of 8 seeds have exactly one defector (control: 0 of 8).
+''')
+
+code(r'''
+MC = E['morse_chicken']
+runs6 = [('control: c = 50, T = 3e-4, a = 0.015', prior_eta_path(OUT, G, 3e-4, 0.1, 'discovery'))]
+runs6 += [(f'c = {c:g}, T = {T:g}, a = {c * T:g}', prior_c_path(OUT, MC['game'], T, c, (eta, eta), 'discovery'))
+          for T, c, eta in MC['runs']]
+runs6 = [(label, path) for label, path in runs6 if (path / 'metrics.csv').exists()]
+met6 = {label: load(path)['metrics'] for label, path in runs6}
+
+def joint_defection(m, after_frac=0.25):
+    """Time shares (after the first quarter) of each joint outcome, a player defecting when its D share is above 0.5,
+    and the outcome at the last logged step, counted over seeds."""
+    late = m[m.step >= m.step.max() * after_frac]
+    d1, d2 = late.D1 > .5, late.D2 > .5
+    fin = m[m.step == m.step.max()]
+    f1, f2 = fin.D1 > .5, fin.D2 > .5
+    return dict(both=(d1 & d2).mean(), exactly_one=(d1 ^ d2).mean(), neither=(~d1 & ~d2).mean(),
+                P1_only=(d1 & ~d2).mean(), P2_only=(~d1 & d2).mean(),
+                end_one_defector=int((f1 ^ f2).sum()), end_both=int((f1 & f2).sum()), end_neither=int((~f1 & ~f2).sum()))
+
+chick = pd.DataFrame([dict(run=label, **joint_defection(m)) for label, m in met6.items()]).set_index('run')
+chick.round(3)
+''')
+
+code(r'''
+test = chick.drop(index=[r for r in chick.index if r.startswith('control')])
+pd.DataFrame({'1: both < 10 %': test.both < 0.10,
+              '2: exactly one >= 25 % and >= 3 x both': (test.exactly_one >= 0.25) & (test.exactly_one >= 3 * test.both),
+              '3: >= 5 of 8 seeds end with one defector': test.end_one_defector >= 5})
+''')
+
+md(r'''
+**Who defects?** The game is symmetric, so a chicken-like outcome needs the symmetry to break: in each seed one player
+should become the defector. The table gives, per seed and after the first quarter, the time share in which each player
+is the only defector, and how often the role of sole defector passes from one player to the other.
+''')
+
+code(r'''
+def roles(m, after_frac=0.25):
+    late = m[m.step >= m.step.max() * after_frac].sort_values(['seed', 'step'])
+    rows = []
+    for s, d in late.groupby('seed'):
+        d1, d2 = d.D1.to_numpy() > .5, d.D2.to_numpy() > .5
+        sole = np.where(d1 & ~d2, 1, np.where(~d1 & d2, 2, 0))      # the only defector; 0 if none or both
+        r = sole[sole > 0]
+        rows.append(dict(seed=s, P1_only=(sole == 1).mean(), P2_only=(sole == 2).mean(), both=(d1 & d2).mean(),
+                         neither=(~d1 & ~d2).mean(), role_swaps=int((r[1:] != r[:-1]).sum())))
+    return pd.DataFrame(rows).set_index('seed')
+
+for label, m in met6.items():
+    if not label.startswith('control'):
+        print(label)
+        display(roles(m).round(2))
+''')
+
+code(r'''
+from matplotlib.colors import LinearSegmentedColormap
+SEQ = LinearSegmentedColormap.from_list('seq_blue', ['#f5f9fe', '#cce3fd', '#84b9f3', '#338ced', '#1b64be', '#0e3d7e'])
+fig, axes = plt.subplots(1, len(chick), figsize=(3.2 * len(chick), 3.3), squeeze=False)
+for ax, (label, r) in zip(axes[0], chick.iterrows()):
+    M = np.array([[r.both, r.P1_only], [r.P2_only, r.neither]])
+    ax.imshow(M, cmap=SEQ, vmin=0, vmax=1)
+    for (i, j), v in np.ndenumerate(M):
+        ax.text(j, i, f'{100 * v:.0f} %', ha='center', va='center', fontsize=11,
+                color='white' if v > 0.55 else '#1a1a1a')
+    ax.set_xticks([0, 1], ['P2 defects', 'P2 does not'])
+    ax.set_yticks([0, 1], ['P1 defects', 'P1 does not'])
+    ax.tick_params(length=0)
+    ax.grid(False)
+    for s in ax.spines.values():
+        s.set_visible(False)
+    ax.set_title(label, fontsize=9)
+fig.suptitle('time share of each joint outcome after the first quarter (8 seeds)', fontsize=10)
+fig.tight_layout()
+save_figure(fig, FIG, 'chicken_outcomes')
+plt.show()
+''')
+
+code(r'''
+show6 = [(label, m) for label, m in met6.items()]
+if show6:
+    fig, axes = plt.subplots(1, len(show6), figsize=(4.4 * len(show6), 3.2), sharey=True, squeeze=False)
+    for ax, (label, m) in zip(axes[0], show6):
+        draw_raster(ax, label_states(m), label)
+        ax.title.set_fontsize(9)
+    present = [s for s in STATES if any(s in set(label_states(m).state) for _, m in show6)]
+    fig.legend([plt.Rectangle((0, 0), 1, 1, color=STATE_COLORS[s]) for s in present], present,
+               loc='lower center', ncol=min(len(present), 6), frameon=False, fontsize=8)
+    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    save_figure(fig, FIG, 'chicken_rasters')
     plt.show()
 ''')
 

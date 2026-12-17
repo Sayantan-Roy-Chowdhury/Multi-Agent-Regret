@@ -18,6 +18,9 @@ whose input is (own row, own column, other row, other column, t) scaled to [0, 1
 """
 import json
 import math
+import os
+import time
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -25,6 +28,25 @@ import numpy as np
 import pandas as pd
 import torch
 import torch.nn.functional as F
+
+
+@contextmanager
+def durable(path):
+    """Open `path` for binary writing through a temporary file that is fsynced and renamed into place on success.
+    The run caches are keyed on files existing, and a crash on 2026-12-16 left zero-length files under the final
+    names; with this, a crash leaves either the complete file or none."""
+    path = Path(path)
+    tmp = path.with_name(path.name + '.part')
+    with open(tmp, 'wb') as f:
+        yield f
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(tmp, path)
+    fd = os.open(path.parent, os.O_RDONLY)
+    try:
+        os.fsync(fd)
+    finally:
+        os.close(fd)
 
 MOVES = np.array([[-1, 0], [1, 0], [0, -1], [0, 1], [0, 0]])   # up, down, left, right, stay
 C, D, N = 0, 1, 2
@@ -303,7 +325,10 @@ def train(game, seeds, steps, eta, path=None, measure_every=50, checkpoint_every
     th = [t.detach().clone() for t in th]
     radius = [t.norm(dim=1, keepdim=True) for t in th]
     rows, ck_steps, ck = [], [], ([], [])
+    progress = max(steps // 10, 1) if (path is not None and os.environ.get('GRIDPD_PROGRESS')) else 0
     for k in range(steps + 1):
+        if progress and k % progress == 0:                       # opt-in progress line for long background sweeps
+            print(f'{time.strftime("%H:%M:%S")} {Path(path).name}: update {k} / {steps}', flush=True)
         leaves = [t.detach().requires_grad_(True) for t in th]
         p, q = game.policy(leaves[0], 0), game.policy(leaves[1], 1)
         J = game.returns(p, q)
@@ -343,10 +368,12 @@ def train(game, seeds, steps, eta, path=None, measure_every=50, checkpoint_every
     if path is not None:
         path = Path(path)
         path.mkdir(parents=True, exist_ok=True)
-        np.savez_compressed(path / 'checkpoints.npz', steps=np.array(ck_steps), theta1=run['theta'][0],
-                            theta2=run['theta'][1])
-        (path / 'config.json').write_text(json.dumps(config, indent=2))
-        run['metrics'].to_csv(path / 'metrics.csv', index=False)
+        with durable(path / 'checkpoints.npz') as f:
+            np.savez_compressed(f, steps=np.array(ck_steps), theta1=run['theta'][0], theta2=run['theta'][1])
+        with durable(path / 'config.json') as f:
+            f.write(json.dumps(config, indent=2).encode())
+        with durable(path / 'metrics.csv') as f:              # last: its existence marks a finished run
+            f.write(run['metrics'].to_csv(index=False).encode())
     return run
 
 
@@ -1328,8 +1355,10 @@ def stability_job(job):
             break
         w = w + eta * (grad - decays * w)
     path.mkdir(parents=True, exist_ok=True)
-    np.savez_compressed(path / 'final.npz', decays=decays[:, 0].numpy(), theta=w.numpy(), opponent=opp.numpy())
-    pd.DataFrame(rows).to_csv(path / 'metrics.csv', index=False)
+    with durable(path / 'final.npz') as f:
+        np.savez_compressed(f, decays=decays[:, 0].numpy(), theta=w.numpy(), opponent=opp.numpy())
+    with durable(path / 'metrics.csv') as f:
+        f.write(pd.DataFrame(rows).to_csv(index=False).encode())
     return str(path)
 
 
@@ -1495,7 +1524,8 @@ def dd_sharpness_job(job):
                S1=regularised_sharpness(g, th1, th2, a), S2=regularised_sharpness(g, th2, th1, a, player=1),
                D1_path=run['metrics'].D1.round(4).tolist())
     path.mkdir(parents=True, exist_ok=True)
-    (path / 'result.json').write_text(json.dumps(res, indent=2))
+    with durable(path / 'result.json') as f:
+        f.write(json.dumps(res, indent=2).encode())
     return res
 
 
