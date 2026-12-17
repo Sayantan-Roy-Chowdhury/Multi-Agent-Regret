@@ -390,7 +390,7 @@ for ax, (label, r) in zip(axes[0], chick.iterrows()):
     for s in ax.spines.values():
         s.set_visible(False)
     ax.set_title(label, fontsize=9)
-fig.suptitle('time share of each joint outcome after the first quarter (8 seeds)', fontsize=10)
+fig.suptitle('time share of each joint outcome, after the first quarter', fontsize=10)
 fig.tight_layout()
 save_figure(fig, FIG, 'chicken_outcomes')
 plt.show()
@@ -403,10 +403,13 @@ if show6:
     for ax, (label, m) in zip(axes[0], show6):
         draw_raster(ax, label_states(m), label)
         ax.title.set_fontsize(9)
-    present = [s for s in STATES if any(s in set(label_states(m).state) for _, m in show6)]
-    fig.legend([plt.Rectangle((0, 0), 1, 1, color=STATE_COLORS[s]) for s in present], present,
-               loc='lower center', ncol=min(len(present), 6), frameon=False, fontsize=8)
-    fig.tight_layout(rect=(0, 0.1, 1, 1))
+    seen = set().union(*(set(label_states(m).state) for _, m in show6))
+    entries = {}                                   # one legend entry per colour (CD and DC share one)
+    for s in STATES:
+        if s in seen:
+            entries.setdefault(STATE_COLORS[s], []).append(s)
+    axes[0, -1].legend([plt.Rectangle((0, 0), 1, 1, color=c) for c in entries], [' / '.join(v) for v in entries.values()],
+                       loc='center left', bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=8)
     save_figure(fig, FIG, 'chicken_rasters')
     plt.show()
 ''')

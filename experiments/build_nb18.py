@@ -991,6 +991,48 @@ rows += [joint_summary(norm_path(OUT, 'zone_pd_d1', 'fixed', 'discovery', E), 'f
 pd.DataFrame([r for r in rows if r]).round(3)
 ''')
 
+md(r'''
+**The fixed-norm cycle at $\eta = 0.1$.** The prediction (`cycle_eta`): if the direct DD → CC jumps of the cycle at
+$\eta = 0.3$ are ejections at the edge of stability, then at $\eta = 0.1$ ($2/\eta = 20$) mutual defection is stable,
+and
+* the DD share rises above the 33–38 % of $\eta = 0.3$;
+* per seed, direct DD → CC jumps fall below CC → DD jumps, or vanish;
+* the entropy production at lag 1 falls below the 0.033–0.037 of $\eta = 0.3$.
+
+The runs are compared at equal diffusion time $\eta t$. Every run logs every $7.5/\eta$ updates (25 at $\eta = 0.3$,
+75 at $\eta = 0.1$), so one lag is the same diffusion time in both. The counts start at update 1000 for
+$\eta = 0.3$ and at update 3000 for $\eta = 0.1$.
+''')
+
+code(r'''
+def direct_flows(m, after):
+    rows = []
+    for s, d in m[m.step >= after].sort_values(['seed', 'step']).groupby('seed'):
+        st = d.state.to_numpy()
+        a, b = st[:-1], st[1:]
+        rows.append(dict(seed=s, CC_to_DD=int(((a == 'CC') & (b == 'DD')).sum()),
+                         DD_to_CC=int(((a == 'DD') & (b == 'CC')).sum())))
+    t = pd.DataFrame(rows)
+    t['net'] = t.DD_to_CC - t.CC_to_DD
+    return t
+
+cyc_runs = [('η = 0.3, discovery seeds', norm_path(OUT, 'zone_pd_d1', 'fixed', 'discovery', E), 1000),
+            ('η = 0.3, confirmation seeds', norm_path(OUT, 'zone_pd_d1', 'fixed', 'confirmation', E), 1000),
+            ('η = 0.1, discovery seeds', OUT / 'runs' / 'norm' / 'zone_pd_d1_T0.001_fixed_eta0.1_discovery', 3000)]
+rows, flows = [], {}
+for label, path, after in cyc_runs:
+    if not (path / 'metrics.csv').exists():
+        continue
+    m = label_states(load(path)['metrics'])
+    tf = time_fractions(m, after=after).mean()
+    flows[label] = t = direct_flows(m, after)
+    r = markov_irreversibility(m, lag=1, after=after)
+    rows.append(dict(run=label, DD=tf.get('DD', 0.), CC=tf.get('CC', 0.), CC_to_DD=int(t.CC_to_DD.sum()),
+                     DD_to_CC=int(t.DD_to_CC.sum()), seeds_net_DD_to_CC=int((t.net > 0).sum()),
+                     seeds_net_CC_to_DD=int((t.net < 0).sum()), entropy_production=r['entropy_production']))
+pd.DataFrame(rows).set_index('run').round(4)
+''')
+
 nb = nbf.v4.new_notebook()
 nb['cells'] = cells
 nb['metadata'] = {'kernelspec': {'display_name': 'Python 3', 'language': 'python', 'name': 'python3'},
