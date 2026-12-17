@@ -11,3 +11,211 @@
 19:15:49 zone_pd_d1_T0.001_eta0.05_discovery: update 2400 / 24000
 19:16:01 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 2400 / 12000
 19:16:03 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 2400 / 12000
+20:25:47 relaunch after pause/reboot (in-progress runs restart from 0)
+28 jobs (finished ones return from cache)
+20:25:50 done prior_eta ('zone_pd_d1', 0.0003, 0.1, 'discovery') in 0.0 min
+20:25:50 zone_pd_d1_T0.001_eta0.05_discovery: update 0 / 24000
+20:25:50 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 0 / 12000
+20:25:50 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 0 / 12000
+20:25:50 guard start: pause at 95000, resume at 88000, pattern '^python results/15_grid_pd/run_resume.py'
+20:25:50 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 0 / 12000
+20:32:31 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 1200 / 12000
+20:32:32 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 1200 / 12000
+20:32:32 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 1200 / 12000
+20:38:37 zone_pd_d1_T0.001_eta0.05_discovery: update 2400 / 24000
+20:38:39 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 2400 / 12000
+20:38:41 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 2400 / 12000
+20:38:42 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 2400 / 12000
+20:53:34 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 3600 / 12000
+20:53:38 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 3600 / 12000
+20:53:39 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 3600 / 12000
+21:01:25 zone_pd_d1_T0.001_eta0.05_discovery: update 4800 / 24000
+21:01:41 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 4800 / 12000
+21:01:44 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 4800 / 12000
+21:01:45 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 4800 / 12000
+21:09:23 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 6000 / 12000
+21:09:27 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 6000 / 12000
+21:09:30 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 6000 / 12000
+21:17:17 zone_pd_d1_T0.001_eta0.05_discovery: update 7200 / 24000
+21:17:47 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 7200 / 12000
+21:17:49 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 7200 / 12000
+21:17:51 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 7200 / 12000
+21:28:32 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 8400 / 12000
+21:28:34 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 8400 / 12000
+21:28:37 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 8400 / 12000
+21:35:21 zone_pd_d1_T0.001_eta0.05_discovery: update 9600 / 24000
+21:35:54 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 9600 / 12000
+21:35:57 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 9600 / 12000
+21:36:00 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 9600 / 12000
+22:16:43 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 10800 / 12000
+22:16:50 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 10800 / 12000
+22:16:54 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 10800 / 12000
+22:23:18 zone_pd_d1_T0.001_eta0.05_discovery: update 12000 / 24000
+22:24:08 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 12000 / 12000
+22:24:09 done cycle ('zone_pd_d1', 'fixed', 0.1, 'discovery') in 118.3 min
+22:24:09 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 0 / 8000
+22:24:24 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 12000 / 12000
+22:24:25 done chicken ('zone_pd_d1', 0.001, 30, (0.1, 0.1), 'discovery') in 118.6 min
+22:24:25 done asym ('zone_pd_d1', (0.1, 0.6), 0.01, 0.0, 'DD') in 0.0 min
+22:24:26 done asym ('zone_pd_d1', (0.6, 0.1), 0.01, 0.0, 'DD') in 0.0 min
+22:24:29 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 12000 / 12000
+22:24:30 done chicken ('zone_pd_d1', 0.0003, 100, (0.1, 0.1), 'discovery') in 118.7 min
+22:24:30 done asym ('zone_pd_d1', (0.1, 0.3), 0.01) in 0.0 min
+22:24:30 done asym ('zone_pd_d1', (0.3, 0.1), 0.01) in 0.0 min
+22:26:30 zone_pd_d1_eta0.1_0.1_a0.01: update 0 / 4500
+22:28:41 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 0 / 4500
+22:29:39 zone_pd_d1_eta0.1_0.1_a0.01: update 450 / 4500
+22:29:40 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 800 / 8000
+22:31:34 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 450 / 4500
+22:32:55 zone_pd_d1_eta0.1_0.1_a0.01: update 900 / 4500
+22:34:34 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 900 / 4500
+22:35:00 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 1600 / 8000
+22:35:33 zone_pd_d1_eta0.1_0.1_a0.01: update 1350 / 4500
+22:37:19 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 1350 / 4500
+22:38:19 zone_pd_d1_eta0.1_0.1_a0.01: update 1800 / 4500
+22:39:03 zone_pd_d1_T0.001_eta0.05_discovery: update 14400 / 24000
+22:39:52 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 2400 / 8000
+22:39:58 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 1800 / 4500
+22:40:56 zone_pd_d1_eta0.1_0.1_a0.01: update 2250 / 4500
+22:42:37 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 2250 / 4500
+22:43:53 zone_pd_d1_eta0.1_0.1_a0.01: update 2700 / 4500
+22:45:13 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 3200 / 8000
+22:45:55 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 2700 / 4500
+22:47:00 zone_pd_d1_eta0.1_0.1_a0.01: update 3150 / 4500
+22:48:46 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 3150 / 4500
+22:49:53 zone_pd_d1_eta0.1_0.1_a0.01: update 3600 / 4500
+22:50:31 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 4000 / 8000
+22:52:03 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 3600 / 4500
+22:53:38 zone_pd_d1_eta0.1_0.1_a0.01: update 4050 / 4500
+22:55:48 zone_pd_d1_T0.001_eta0.05_discovery: update 16800 / 24000
+22:55:56 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 4050 / 4500
+22:57:04 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 4800 / 8000
+22:57:13 zone_pd_d1_eta0.1_0.1_a0.01: update 4500 / 4500
+22:57:14 done asym ('zone_pd_d1', (0.1, 0.1), 0.01) in 32.7 min
+22:59:20 zone_pd_d1_eta0.1_0.1_a0.01_DC: update 4500 / 4500
+22:59:21 done asym ('zone_pd_d1', (0.1, 0.1), 0.01, 0.0, 'DC') in 34.9 min
+22:59:32 zone_pd_d1_eta0.1_0.3_a0.003: update 0 / 4500
+23:01:49 zone_pd_d1_eta0.3_0.1_a0.003: update 0 / 4500
+23:02:58 zone_pd_d1_eta0.1_0.3_a0.003: update 450 / 4500
+23:03:12 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 5600 / 8000
+23:05:32 zone_pd_d1_eta0.3_0.1_a0.003: update 450 / 4500
+23:06:31 zone_pd_d1_eta0.1_0.3_a0.003: update 900 / 4500
+23:12:50 zone_pd_d1_eta0.3_0.1_a0.003: update 900 / 4500
+23:12:57 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 6400 / 8000
+23:13:17 zone_pd_d1_eta0.1_0.3_a0.003: update 1350 / 4500
+23:15:27 zone_pd_d1_eta0.3_0.1_a0.003: update 1350 / 4500
+23:15:42 zone_pd_d1_eta0.1_0.3_a0.003: update 1800 / 4500
+23:16:11 zone_pd_d1_T0.001_eta0.05_discovery: update 19200 / 24000
+23:17:17 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 7200 / 8000
+23:18:05 zone_pd_d1_eta0.3_0.1_a0.003: update 1800 / 4500
+23:18:08 zone_pd_d1_eta0.1_0.3_a0.003: update 2250 / 4500
+23:20:47 zone_pd_d1_eta0.1_0.3_a0.003: update 2700 / 4500
+23:20:56 zone_pd_d1_eta0.3_0.1_a0.003: update 2250 / 4500
+23:21:56 zone_pd_d1_T0.0003_eta0.15_0.6_discovery: update 8000 / 8000
+23:21:57 done prior_steps ('zone_pd_d1', 0.0003, (0.15, 0.6), 'discovery') in 57.8 min
+23:23:22 zone_pd_d1_eta0.1_0.3_a0.003: update 3150 / 4500
+23:23:41 zone_pd_d1_eta0.1_0.1_a0.003: update 0 / 4500
+23:23:44 zone_pd_d1_eta0.3_0.1_a0.003: update 2700 / 4500
+23:25:55 zone_pd_d1_eta0.1_0.3_a0.003: update 3600 / 4500
+23:26:13 zone_pd_d1_eta0.1_0.1_a0.003: update 450 / 4500
+23:26:28 zone_pd_d1_eta0.3_0.1_a0.003: update 3150 / 4500
+23:28:35 zone_pd_d1_eta0.1_0.3_a0.003: update 4050 / 4500
+23:28:55 zone_pd_d1_eta0.1_0.1_a0.003: update 900 / 4500
+23:29:31 zone_pd_d1_eta0.3_0.1_a0.003: update 3600 / 4500
+23:30:15 zone_pd_d1_T0.001_eta0.05_discovery: update 21600 / 24000
+23:31:50 zone_pd_d1_eta0.1_0.3_a0.003: update 4500 / 4500
+23:31:51 done asym ('zone_pd_d1', (0.1, 0.3), 0.003) in 34.6 min
+23:31:51 done dd ('zone_pd_d1', 0.003, 0.05) in 0.0 min
+23:31:51 done dd ('zone_pd_d1', 0.01, 0.05) in 0.0 min
+23:31:52 done dd ('zone_pd_d1', 0.015, 0.05) in 0.0 min
+23:31:52 done dd ('zone_pd_d1', 0.02, 0.05) in 0.0 min
+23:31:52 done dd ('zone_pd_d1', 0.025, 0.05) in 0.0 min
+23:31:52 done dd ('zone_pd_d1', 0.03, 0.05) in 0.0 min
+23:32:04 zone_pd_d1_eta0.1_0.1_a0.003: update 1350 / 4500
+23:33:01 zone_pd_d1_eta0.3_0.1_a0.003: update 4050 / 4500
+23:35:01 zone_pd_d1_eta0.1_0.1_a0.003: update 1800 / 4500
+23:36:07 zone_pd_d1_eta0.3_0.1_a0.003: update 4500 / 4500
+23:36:08 done asym ('zone_pd_d1', (0.3, 0.1), 0.003) in 36.8 min
+23:36:08 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 0 / 2000
+23:37:25 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 200 / 2000
+23:37:52 zone_pd_d1_eta0.1_0.1_a0.003: update 2250 / 4500
+23:38:43 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 400 / 2000
+23:40:01 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 600 / 2000
+23:40:41 done dd ('zone_pd_d1', 0.04, 0.05) in 8.8 min
+23:40:44 zone_pd_d1_eta0.1_0.1_a0.003: update 2700 / 4500
+23:41:20 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 800 / 2000
+23:42:39 zone_pd_d1_eta0.3_0.6_a0.01: update 0 / 1500
+23:42:40 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 1000 / 2000
+23:59:04 zone_pd_d1_eta0.3_0.6_a0.01: update 150 / 1500
+23:59:04 zone_pd_d1_eta0.1_0.1_a0.003: update 3150 / 4500
+23:59:27 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 1200 / 2000
+00:00:00 zone_pd_d1_eta0.3_0.6_a0.01: update 300 / 1500
+00:00:39 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 1400 / 2000
+00:00:59 zone_pd_d1_eta0.3_0.6_a0.01: update 450 / 1500
+00:01:17 zone_pd_d1_T0.001_eta0.05_discovery: update 24000 / 24000
+00:01:18 done prior_eta ('zone_pd_d1', 0.001, 0.05, 'discovery') in 215.5 min
+00:01:54 zone_pd_d1_eta0.1_0.1_a0.003: update 3600 / 4500
+00:01:56 zone_pd_d1_eta0.3_0.6_a0.01: update 600 / 1500
+00:02:00 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 1600 / 2000
+00:02:58 zone_pd_d1_eta0.3_0.6_a0.01: update 750 / 1500
+00:03:22 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 1800 / 2000
+00:03:58 zone_pd_d1_eta0.3_0.6_a0.01: update 900 / 1500
+00:04:58 zone_pd_d1_T0.0003_eta0.6_0.6_discovery: update 2000 / 2000
+00:04:59 done prior_steps ('zone_pd_d1', 0.0003, (0.6, 0.6), 'discovery') in 28.9 min
+00:05:07 zone_pd_d1_eta0.1_0.1_a0.003: update 4050 / 4500
+00:05:15 zone_pd_d1_eta0.3_0.6_a0.01: update 1050 / 1500
+00:05:31 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 0 / 1500
+00:06:26 zone_pd_d1_eta0.3_0.6_a0.01: update 1200 / 1500
+00:06:40 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 150 / 1500
+00:07:29 zone_pd_d1_eta0.3_0.3_a0.01: update 0 / 1500
+00:07:42 zone_pd_d1_eta0.3_0.6_a0.01: update 1350 / 1500
+00:07:53 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 300 / 1500
+00:08:28 zone_pd_d1_eta0.3_0.3_a0.01: update 150 / 1500
+00:08:32 zone_pd_d1_eta0.1_0.1_a0.003: update 4500 / 4500
+00:08:33 done asym ('zone_pd_d1', (0.1, 0.1), 0.003) in 46.6 min
+00:08:42 zone_pd_d1_eta0.3_0.6_a0.01: update 1500 / 1500
+00:08:43 done asym ('zone_pd_d1', (0.3, 0.6), 0.01, 0.0, 'DD') in 28.0 min
+00:08:51 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 450 / 1500
+00:09:22 zone_pd_d1_eta0.3_0.3_a0.01: update 300 / 1500
+00:10:01 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 600 / 1500
+00:10:57 zone_pd_d1_eta0.3_0.3_a0.01: update 450 / 1500
+00:11:05 zone_pd_d1_eta0.3_0.3_a0.003: update 0 / 1500
+00:11:20 zone_pd_d1_eta0.6_0.6_a0.01: update 0 / 750
+00:11:28 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 750 / 1500
+00:12:05 zone_pd_d1_eta0.6_0.6_a0.01: update 75 / 750
+00:12:30 zone_pd_d1_eta0.3_0.3_a0.01: update 600 / 1500
+00:12:37 zone_pd_d1_eta0.3_0.3_a0.003: update 150 / 1500
+00:13:01 zone_pd_d1_eta0.6_0.6_a0.01: update 150 / 750
+00:13:12 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 900 / 1500
+00:13:54 zone_pd_d1_eta0.6_0.6_a0.01: update 225 / 750
+00:14:27 zone_pd_d1_eta0.3_0.3_a0.01: update 750 / 1500
+00:14:29 zone_pd_d1_eta0.3_0.3_a0.003: update 300 / 1500
+00:14:48 zone_pd_d1_eta0.6_0.6_a0.01: update 300 / 750
+00:14:57 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 1050 / 1500
+00:15:37 zone_pd_d1_eta0.6_0.6_a0.01: update 375 / 750
+00:16:19 zone_pd_d1_eta0.3_0.3_a0.003: update 450 / 1500
+00:16:21 zone_pd_d1_eta0.3_0.3_a0.01: update 900 / 1500
+00:16:49 zone_pd_d1_eta0.6_0.6_a0.01: update 450 / 750
+00:17:01 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 1200 / 1500
+00:17:46 zone_pd_d1_eta0.6_0.6_a0.01: update 525 / 750
+00:18:16 zone_pd_d1_eta0.3_0.3_a0.003: update 600 / 1500
+00:18:21 zone_pd_d1_eta0.3_0.3_a0.01: update 1050 / 1500
+00:18:41 zone_pd_d1_eta0.6_0.6_a0.01: update 600 / 750
+00:18:50 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 1350 / 1500
+00:19:17 zone_pd_d1_eta0.6_0.6_a0.01: update 675 / 750
+00:19:34 zone_pd_d1_eta0.3_0.3_a0.003: update 750 / 1500
+00:19:40 zone_pd_d1_eta0.3_0.3_a0.01: update 1200 / 1500
+00:19:52 zone_pd_d1_eta0.6_0.6_a0.01: update 750 / 750
+00:19:53 done asym ('zone_pd_d1', (0.6, 0.6), 0.01, 0.0, 'DD') in 11.2 min
+00:19:56 zone_pd_d1_eta0.3_0.3_a0.01_DC: update 1500 / 1500
+00:19:56 done asym ('zone_pd_d1', (0.3, 0.3), 0.01, 0.0, 'DC') in 18.6 min
+00:20:20 zone_pd_d1_eta0.3_0.3_a0.003: update 900 / 1500
+00:20:24 zone_pd_d1_eta0.3_0.3_a0.01: update 1350 / 1500
+00:21:06 zone_pd_d1_eta0.3_0.3_a0.003: update 1050 / 1500
+00:21:12 zone_pd_d1_eta0.3_0.3_a0.01: update 1500 / 1500
+00:21:13 done asym ('zone_pd_d1', (0.3, 0.3), 0.01) in 16.2 min
+00:21:39 zone_pd_d1_eta0.3_0.3_a0.003: update 1200 / 1500
+00:22:08 zone_pd_d1_eta0.3_0.3_a0.003: update 1350 / 1500
+00:22:38 zone_pd_d1_eta0.3_0.3_a0.003: update 1500 / 1500
+00:22:38 done asym ('zone_pd_d1', (0.3, 0.3), 0.003) in 14.1 min
+SWEEP DONE

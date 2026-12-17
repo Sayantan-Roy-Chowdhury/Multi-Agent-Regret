@@ -992,6 +992,15 @@ pd.DataFrame([r for r in rows if r]).round(3)
 ''')
 
 md(r'''
+**Result.** At $T = 3\times10^{-4}$ the smaller step $\eta = 0.1$ gives DD 78.8 % of the time after the first quarter,
+against 55.5 % at $\eta = 0.3$, and no CC or one-sided defection at all; all 8 seeds are in DD at the end. The recorded
+threshold of 80 % was missed narrowly; the end-state part held (8 of 8). At $T = 10^{-3}$, where the
+decay $a = 0.05$ leaves no defecting minimum (§2), a step six times smaller does not bring defection back: DD 0 % of
+the time at $\eta = 0.05$ as at 0.3, CC 58 % and NN 39 % (against 60 % and 34 %), and 7 of 8 seeds end in CC. That
+prediction held. The two learners cooperate there because of the decay, not because of the step.
+''')
+
+md(r'''
 **The fixed-norm cycle at $\eta = 0.1$.** The prediction (`cycle_eta`): if the direct DD → CC jumps of the cycle at
 $\eta = 0.3$ are ejections at the edge of stability, then at $\eta = 0.1$ ($2/\eta = 20$) mutual defection is stable,
 and
@@ -1031,6 +1040,95 @@ for label, path, after in cyc_runs:
                      DD_to_CC=int(t.DD_to_CC.sum()), seeds_net_DD_to_CC=int((t.net > 0).sum()),
                      seeds_net_CC_to_DD=int((t.net < 0).sum()), entropy_production=r['entropy_production']))
 pd.DataFrame(rows).set_index('run').round(4)
+''')
+
+code(r'''
+show = [(label, path, after) for label, path, after in cyc_runs if 'confirmation' not in label
+        and (path / 'metrics.csv').exists()]
+fig, axes = plt.subplots(1, len(show), figsize=(5.2 * len(show), 3.4), squeeze=False)
+seen = set()
+for ax, (label, path, after) in zip(axes[0], show):
+    m = label_states(load(path)['metrics'])
+    seen |= set(m.state)
+    draw_raster(ax, m, label)
+    ax.axvline(after, color='k', lw=.8, ls='--')
+entries = {}                                       # one legend entry per colour (CD and DC share one)
+for s in STATES:
+    if s in seen:
+        entries.setdefault(STATE_COLORS[s], []).append(s)
+axes[0, -1].legend([plt.Rectangle((0, 0), 1, 1, color=c) for c in entries], [' / '.join(v) for v in entries.values()],
+                   loc='center left', bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=8)
+save_figure(fig, FIG, 'cycle_small_step')
+plt.show()
+''')
+
+md(r'''
+Mutual-defection episodes in the counting window: how many, how many last to the end of the run, their mean length
+in diffusion time ($\eta \times$ updates; episodes still running at the end are counted up to the end), and the states
+that DD is left for.
+''')
+
+code(r'''
+rows = []
+for label, path, after in cyc_runs:
+    if not (path / 'metrics.csv').exists():
+        continue
+    run = load(path)
+    m = label_states(run['metrics'])
+    ep = episodes(m[m.step >= after])
+    dd = ep[ep.state == 'DD']
+    exits = []
+    for s, d in m[m.step >= after].sort_values(['seed', 'step']).groupby('seed'):
+        st = d.state.to_numpy()
+        exits += [b for a_, b in zip(st[:-1], st[1:]) if a_ == 'DD' and b != 'DD']
+    rows.append(dict(run=label, DD_episodes=len(dd), lasting_to_the_end=int(dd.censored.sum()),
+                     mean_length_diffusion_time=run['config']['eta'] * dd.duration.mean(),
+                     DD_left_for=dict(pd.Series(exits, dtype=object).value_counts())))
+pd.DataFrame(rows).set_index('run').round(1)
+''')
+
+md(r'''
+Player 1's own sharpness at the CC and DD checkpoints of the $\eta = 0.1$ run (update $\ge 3000$), measured as in the
+first table of this section, against $2/0.3 = 6.67$, the largest sharpness an $\eta = 0.3$ learner can hold.
+''')
+
+code(r'''
+run01 = load(OUT / 'runs' / 'norm' / 'zone_pd_d1_T0.001_fixed_eta0.1_discovery')
+rows = []
+for k, step in enumerate(run01['steps']):
+    if step < 3000:
+        continue
+    for j, s in enumerate(run01['config']['seeds']):
+        th1, th2 = (torch.as_tensor(run01['theta'][i][k, j]) for i in range(2))
+        mb = measure_batch(g1, g1.policy(th1[None], 0), g1.policy(th2[None], 1))
+        state = behaviour_state({key: mb[key][0] for key in ('C1', 'D1', 'N1', 'C2', 'D2', 'N2')})
+        if state in ('CC', 'DD'):
+            rows.append(dict(step=step, seed=s, state=state, norm=float(th1.norm()),
+                             S=regularised_sharpness(g1, th1, th2, 0.0, tol=1e-4)))
+cyc01 = pd.DataFrame(rows)
+cyc01.groupby('state').agg(checkpoints=('S', 'size'), S_median=('S', 'median'), S_q90=('S', lambda x: x.quantile(.9)),
+                           S_max=('S', 'max'), share_above_2_over_0_3=('S', lambda x: (x > 2 / 0.3).mean()),
+                           norm=('norm', 'median')).round(3)
+''')
+
+md(r'''
+**Result.** All three predictions held. Counted from update 3000, the diffusion time of update 1000 at $\eta = 0.3$:
+* DD fills 93 % of the time at $\eta = 0.1$, against 33–38 % at $\eta = 0.3$.
+* No seed has a single direct DD → CC or CC → DD jump, against 19–23 DD → CC jumps per 8 seeds at $\eta = 0.3$.
+* The entropy production at lag 1 is 0.000, against 0.033–0.037.
+
+All 8 seeds end in DD. Of the 9 DD episodes, 8 last to the end of the run, with a mean length of 746 in diffusion
+time against 66–76 at $\eta = 0.3$; the one that ends goes to a mixed state, not to cooperation. With the smaller step
+the cycle stops at mutual defection.
+
+**The sharpness does not show how the step does it.** At $\eta = 0.1$, player 1's own sharpness at DD checkpoints has
+median 3.85, and 10.6 % of them lie above $2/0.3 = 6.67$. At $\eta = 0.3$ the numbers are 3.78 and 10 % (the first
+table of this section). So most of the DD states that $\eta = 0.1$ holds for good are ones an $\eta = 0.3$ learner
+could hold too, by the $2/\eta$ bound. This differs from the weak prior of §4, where the small-step defecting cloud
+had median 5.7 and a third of it beyond 6.67. The bound can still be what ends the $\eta = 0.3$ episodes, through the
+tenth of the time spent past it, if those spells end in exits. An exit autopsy as in §4 would tell: restart at
+$\eta = 0.3$ from the DD states of the $\eta = 0.1$ run and follow both players' sharpness at every update. (The 3 CC
+checkpoints of the $\eta = 0.1$ run are too few to compare.)
 ''')
 
 nb = nbf.v4.new_notebook()

@@ -119,6 +119,18 @@ smap.round(3)
 ''')
 
 md(r'''
+**Reading.** Up to $a = 0.02$ mutual defection has a minimum, and it is 1.6–2 times flatter than exploitation at the
+same decay: $S_{DD} = 1.6$, 4.1, 5.3 and 6.0 against $S_{\text{exploit}} = 2.6$, 7.2, 9.8 and 12.0. Between $a = 0.02$
+and 0.025 the mutual-defection minimum disappears. At $a = 0.025$ the symmetric pair splits: one player keeps
+defecting (D 0.80, $S = 9.5$) and the other retreats (D 0.30, $S = 0.5$); the $S_{DD}$ column there averages two
+different players. At $a = 0.03$ and 0.04 both players retreat to the same symmetric point, where each stands on D
+only 28 % of the time, and that point is flat ($S = 1.7$ and 1.5). Exploitation keeps its minimum
+up to $a = 0.04$. So for $0.025 \le a < 0.045$ each player's regularised regret has a minimum at one-sided defection
+and none at mutual defection, and from $a = 0.03$ there is also a flat symmetric minimum of partial defection. §6 shows
+that this third minimum decides what learners starting from scratch do.
+''')
+
+md(r'''
 **Why.** The payoffs (scaled to [0, 1]) that hold the two defecting decisions in place are smaller against a defector:
 
 | decision | against a stay-home partner | against a defector |
@@ -177,9 +189,11 @@ asym_outcomes([(a, tuple(e), 'DD') for a in A1['decays'] for e in A1['etas']]).r
 ''')
 
 md(r'''
-**Reading.** Wherever the $\eta = 0.3$ player was predicted to leave DD, both players kept defecting in every seed.
-That part of the prediction failed, and §2 is the reason: at DD the basin's sharpness is 4.1, not 7.2, and
-$0.3 \times 4.1 = 1.2 < 2$.
+**Reading.** At $a = 0.01$, wherever the $\eta = 0.3$ player was predicted to leave DD, both players kept defecting
+in every seed. That part of the prediction failed, and §2 is the reason: at DD the basin's sharpness is 4.1, not 7.2,
+and $0.3 \times 4.1 = 1.2 < 2$. At $a = 0.003$ all four step pairs kept both players defecting in 8 of 8 seeds, as
+predicted: nothing is past the edge there. Every pair ends at the same point at a given decay (D 0.90 each at
+$a = 0.01$, 0.97 at 0.003), the DD minimum of §2.
 ''')
 
 md(r'''
@@ -223,6 +237,70 @@ if spec:
     fig.tight_layout()
     save_figure(fig, FIG, 'stability_map_runs')
     plt.show()
+''')
+
+md(r'''
+**The sharpness the players actually reached.** Each player's own sharpness $S_i$ (decay $a = 0.01$) at the end of
+every run, multiplied by its step: a player can stay where it is only if $\eta_i S_i < 2$. Medians over the 8 seeds,
+the largest $\eta_i S_i$ of any player in any seed, and then every seed of the three runs with a step of 0.6 for
+player 2.
+''')
+
+code(r'''
+rows = []
+for e, start in A2['runs']:
+    etas = tuple(e)
+    path = asym_eta_path(OUT, G, etas, A2['decay'], 0.0, start)
+    if not (path / 'metrics.csv').exists():
+        continue
+    run = load(path)
+    k = len(run['steps']) - 1
+    for j, s in enumerate(run['config']['seeds']):
+        th1, th2 = (torch.as_tensor(run['theta'][i][k, j]) for i in range(2))
+        mb = measure_batch(g, g.policy(th1[None], 0), g.policy(th2[None], 1))
+        S1 = regularised_sharpness(g, th1, th2, A2['decay'], tol=1e-4)
+        S2 = regularised_sharpness(g, th2, th1, A2['decay'], tol=1e-4, player=1)
+        rows.append(dict(start=start, eta1=etas[0], eta2=etas[1], seed=s, D1=mb['D1'][0], D2=mb['D2'][0],
+                         S1=S1, S2=S2, eta1_S1=etas[0] * S1, eta2_S2=etas[1] * S2))
+reach = pd.DataFrame(rows)
+reach['max_eta_S'] = reach[['eta1_S1', 'eta2_S2']].max(axis=1)
+display(reach.groupby(['start', 'eta1', 'eta2'], sort=False).agg(
+    D1=('D1', 'median'), D2=('D2', 'median'), S1=('S1', 'median'), S2=('S2', 'median'),
+    eta1_S1=('eta1_S1', 'median'), eta2_S2=('eta2_S2', 'median'), max_eta_S=('max_eta_S', 'max')).round(3))
+reach[reach.eta2 == 0.6].drop(columns='max_eta_S').round(3)
+''')
+
+md(r'''
+The same numbers per player: every player of every seed, grouped by its D share at the end and by its own step.
+''')
+
+code(r'''
+players = pd.concat([reach.assign(player=1, eta=reach.eta1, D=reach.D1, S=reach.S1),
+                     reach.assign(player=2, eta=reach.eta2, D=reach.D2, S=reach.S2)], ignore_index=True)
+players['eta_S'] = players.eta * players.S
+players['end'] = pd.cut(players.D, [-0.01, 0.5, 0.75, 1.0], labels=['D <= 0.5', '0.5 < D <= 0.75', 'D > 0.75'])
+players.groupby(['end', 'eta'], observed=True).eta_S.describe()[['count', 'min', '50%', 'max']].round(2)
+''')
+
+md(r'''
+**Reading.** One prediction of six held: (0.1, 0.1) from DC, where nobody is near the edge. The bound itself held
+(last table). Every player that ends clearly defecting (D > 0.75) has $\eta S \le 0.6$ with a step of 0.1 and
+$\eta S \le 1.77$ with a step of 0.3. With a step of 0.6 its $\eta S$ is 1.4–2.6, median 2.1: these players sit at
+the edge and oscillate about it. The predictions failed because they compared $2/\eta$ with the sharpness of a
+minimum, 4.1 for DD and 7.2 for exploiting a stay-home partner, while the players reached flatter points:
+
+* **At DD the $\eta = 0.6$ player keeps defecting at the edge.** From (0.1, 0.6) and (0.6, 0.1) the large-step player
+  ends with D 0.90, like its partner, in 7 of 8 seeds. In (0.1, 0.6) its sharpness is 3.2–3.6 (seeds above) instead
+  of the minimum's 4.1, so $\eta S \approx 2$. It has moved along the defecting valley to where the valley is flat
+  enough for its step, without giving up defection: the self-stabilisation that notebook 18 (§3) met at $a = 0.03$.
+* **The partner's drift flattens exploitation.** From DC at (0.3, 0.3) the exploiter keeps defecting in 8 of 8 seeds
+  (D 0.94) with $S = 5.9$ instead of 7.2, so $0.3 \times 5.9 = 1.77 < 2$. The stay-home partner has drifted to D 0.33,
+  and against that partner the exploitation minimum is flatter. The same happens from DD at (0.3, 0.6): in the 3
+  seeds where player 1 exploits, its $S$ is 4.4–5.5 against a partner at D 0.34–0.37.
+* **With a step of 0.6 against 0.3 or 0.6, the outcome depends on the seed.** (0.6, 0.6) and (0.3, 0.6) end spread
+  over all four outcomes. Most players end at points their step can hold: flat cooperation, or DD at a flatter point
+  (seed 2 of (0.6, 0.6), $S \approx 2.4$). Four end past the edge ($\eta S$ 2.3–4.5) at partial defection (D
+  0.35–0.69), so those runs had not settled.
 ''')
 
 md(r'''
@@ -286,6 +364,82 @@ if show:
     fig.tight_layout()
     save_figure(fig, FIG, 'noisy_steps')
     plt.show()
+''')
+
+md(r'''
+**The sharpness the noisy players reached.** Each player's own sharpness (decay $a = cT = 0.015$) at every
+checkpoint of the last quarter of each run, with the joint behaviour at that checkpoint, as $\eta_i S_i$.
+''')
+
+code(r'''
+rows = []
+for e in E['prior_steps']['runs']:
+    etas = tuple(e)
+    path = prior_steps_path(OUT, G, T0, etas, 'discovery')
+    if not (path / 'metrics.csv').exists():
+        continue
+    run = load(path)
+    a_r = run['config']['weight_decay']
+    for k, step in enumerate(run['steps']):
+        if step < 0.75 * run['steps'][-1]:
+            continue
+        for j, s in enumerate(run['config']['seeds']):
+            th1, th2 = (torch.as_tensor(run['theta'][i][k, j]) for i in range(2))
+            mb = measure_batch(g, g.policy(th1[None], 0), g.policy(th2[None], 1))
+            state = behaviour_state({key: mb[key][0] for key in ('C1', 'D1', 'N1', 'C2', 'D2', 'N2')})
+            S1 = regularised_sharpness(g, th1, th2, a_r, tol=1e-4)
+            S2 = regularised_sharpness(g, th2, th1, a_r, tol=1e-4, player=1)
+            rows.append(dict(eta1=etas[0], eta2=etas[1], step=step, seed=s, state=state, D1=mb['D1'][0],
+                             D2=mb['D2'][0], S1=S1, S2=S2, eta1_S1=etas[0] * S1, eta2_S2=etas[1] * S2))
+late_S = pd.DataFrame(rows)
+late_S.groupby(['eta1', 'eta2', 'state']).agg(
+    checkpoints=('S1', 'size'), D1=('D1', 'median'), D2=('D2', 'median'), S1=('S1', 'median'), S2=('S2', 'median'),
+    eta1_S1=('eta1_S1', 'median'), eta2_S2=('eta2_S2', 'median'), eta2_S2_max=('eta2_S2', 'max')).round(3)
+''')
+
+md(r'''
+How long a player keeps D > 0.5 once it gets there: every such spell after the first quarter, as the number of
+consecutive log points times the log interval (25 updates at $\eta = 0.3$, 12 at (0.6, 0.6), 50 at (0.15, 0.6)).
+''')
+
+code(r'''
+rows = []
+for path in [prior_path(OUT, G, T0, 'discovery', E)] + \
+        [prior_steps_path(OUT, G, T0, tuple(e), 'discovery') for e in E['prior_steps']['runs']]:
+    if not (path / 'metrics.csv').exists():
+        continue
+    run = load(path)
+    m = run['metrics']
+    eta = run['config']['eta']
+    eta = tuple(eta) if isinstance(eta, (list, tuple)) else (eta, eta)
+    late = m[m.step >= m.step.max() * 0.25].sort_values(['seed', 'step'])
+    dt = int(np.diff(np.sort(late.step.unique()))[0])
+    for i, col in enumerate(['D1', 'D2']):
+        lens = []
+        for s, d in late.groupby('seed'):
+            edges = np.diff(np.r_[0, (d[col].values > .5).astype(int), 0])
+            lens += list((np.flatnonzero(edges == -1) - np.flatnonzero(edges == 1)) * dt)
+        lens = np.array(lens)
+        rows.append(dict(eta1=eta[0], eta2=eta[1], player=i + 1, log_every=dt, spells=len(lens),
+                         median=np.median(lens), q90=np.quantile(lens, .9), longest=lens.max(),
+                         time_share=(late[col] > .5).mean()))
+pd.DataFrame(rows).round(3)
+''')
+
+md(r'''
+**Reading.** The bound held again, and again the predictions failed on the sharpness the players reached.
+
+* **(0.6, 0.6): nobody holds D, but the players keep passing through it.** DD fills 2.2 % of the time (prediction:
+  below 10 %, held). Each player has D > 0.5 for 18–21 % of the time (prediction: below 15 %, failed narrowly), but
+  in brief spells: median 12 updates, the longest 72, against a median of 225–275 updates at $\eta = 0.3$. The
+  one-sided states caught at checkpoints are passes, not stays: the defector there has D 0.55–0.56 and
+  $\eta S \approx 4$, twice the edge.
+* **(0.15, 0.6): player 2 holds DD at the edge.** Player 1 defects 98.5 % of the time (prediction: above 70 %, held).
+  But player 2 defects 99.0 % of the time (prediction: below 15 %), and DD fills 97.8 % (prediction: below 10 %). At
+  the 40 DD checkpoints of the last quarter, player 2's sharpness is 3.06 (median), so $\eta_2 S_2 = 1.84$ (largest
+  2.50), against 5.3 at the noiseless DD minimum (§2). Player 2 gives up a little defection for it: D 0.79 against
+  player 1's 0.87. As in §4, the large-step player found a flatter point inside the defecting region instead of
+  leaving it.
 ''')
 
 md(r'''
@@ -412,6 +566,52 @@ if show6:
                        loc='center left', bbox_to_anchor=(1.02, 0.5), frameon=False, fontsize=8)
     save_figure(fig, FIG, 'chicken_rasters')
     plt.show()
+''')
+
+md(r'''
+**What the learners do instead.** The final policies of each run, evaluated exactly: each player's probability of
+standing on its D cell after each of the 8 moves (mean over seeds), its return $J$ and regret $R$ (in units of the
+payoff range), and its weight norm. Below, the final D share of each player in each seed.
+''')
+
+code(r'''
+rows, ends = [], {}
+for label, path in runs6:
+    run = load(path)
+    k = len(run['steps']) - 1
+    th1, th2 = (torch.as_tensor(run['theta'][i][k]) for i in range(2))
+    with torch.no_grad():
+        occ = g.occupancy(g.policy(th1, 0), g.policy(th2, 1))
+    fin = run['metrics'][run['metrics'].step == run['metrics'].step.max()].sort_values('seed')
+    ends[label] = fin.set_index('seed')[['D1', 'D2']]
+    for i in range(2):
+        lab = torch.as_tensor(g.label[i][g.cell_of[i]])
+        onD = torch.stack([occ[:, t][:, lab == 1].sum(1) for t in range(1, g.horizon + 1)], 1).mean(0).numpy()
+        rows.append(dict(run=label, player=i + 1, J=fin[f'J{i + 1}'].mean(), R=fin[f'R{i + 1}'].mean(),
+                         norm=float((th1 if i == 0 else th2).norm(dim=1).mean()),
+                         **{f'on D after move {t + 1}': onD[t] for t in range(g.horizon)}))
+display(pd.DataFrame(rows).set_index(['run', 'player']).round(2))
+pd.concat(ends, axis=1).round(2)
+''')
+
+md(r'''
+**Result.** Prediction 1 held in both runs: after the first quarter neither run has a single checkpoint of mutual
+defection, against 78.8 % at $a = 0.015$. Mutual defection disappears with its minimum. Predictions 2 and 3 mostly
+failed: one-sided defection fills 0 % ($c = 100$) and 22 % ($c = 30$) of the time, and 0 and 5 of 8 seeds end with
+exactly one defector.
+
+What the learners do instead is the third minimum of §2. With $c = 100$ and $T = 3\times10^{-4}$, all 8 seeds settle
+at the flat symmetric point that a DD pair retreats to without noise at $a = 0.03$. Each player stands on D 28 % of
+the time, more and more likely to be on D as the episode goes on (0.12 after the first move, 0.36 after the last),
+with regret 0.25 of the payoff range. Nobody commits to either behaviour. With $c = 30$ and
+$T = 10^{-3}$ (more noise and larger weights, norm 7.4–7.5 against 4.5), the pairs start at the same point, and in some
+seeds the symmetry breaks: one player becomes the defector (D 0.75–0.80 in three seeds, 0.57–0.59 in two) and never
+hands the role over (no role swaps in any seed). One-sided defection was still rising at the end of the run (by
+quarter 0, 2.5, 26 and 38 % of the time).
+
+So where mutual defection has no minimum, the Prisoner's Dilemma does acquire the one-sided outcomes of chicken, but
+learners reach them only when the noise carries a pair out of the symmetric partial-defection minimum. The prediction
+overlooked that minimum, although the noiseless run at $a = 0.03$ had already shown the pair retreating to it.
 ''')
 
 nb = nbf.v4.new_notebook()

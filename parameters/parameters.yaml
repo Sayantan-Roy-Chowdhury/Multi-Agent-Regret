@@ -336,6 +336,9 @@ experiments:
       # Result (1): DD 78.8 % of the time after the first quarter (the rest 'mixed'; no CC, CD or DC at all), rising by
       #   quarter 0.04 / 0.56 / 0.88 / 0.95; all 8 seeds in DD at the end. The 80 % threshold is missed narrowly
       #   (78.8 %); the end-state part is correct (8 / 8). At eta = 0.3: DD 55.5 %, CC 6 %, one-sided 7 %, mixed 31 %.
+      # Result (2) (2026-12-17): DD 0 % after the first quarter, as at eta = 0.3; CC 58 %, NN 39 % (eta = 0.3: 60 / 34 %);
+      #   7 of 8 seeds end in CC, 1 in NN. Held: at a = 0.05 there is no defecting minimum, mutual or one-sided, and a
+      #   six times smaller step does not bring defection back.
     prior_steps:                        # the joint prior game (c = 50, T = 3e-4, a = 0.015) with larger and unequal steps
       game: zone_pd_d1
       temperature: 3.0e-4
@@ -348,6 +351,16 @@ experiments:
       #     each player has D > 0.5 less than 15 % of the time.
       # (2) (0.15, 0.6): player 1 can hold D in every state, player 2 in none. After the first quarter player 1 has
       #     D > 0.5 more than 70 % of the time and player 2 less than 15 %; DD below 10 %.
+      # Result (2026-12-17, after the first quarter):
+      #   (0.6, 0.6): DD 2.2 % (held); D > 0.5 for 20.6 % (player 1) and 17.7 % (player 2) of the time: FAILED narrowly
+      #     (< 15 % predicted). That time is made of brief spells: median 12 updates, longest 60 / 72 (eta = 0.3: median
+      #     225-275). At the one-sided checkpoints of the last quarter the defector has D 0.55-0.56 and eta S ~ 4, twice
+      #     the edge: passes, not stays. CC 36 %, one-sided 23 %, mixed 39 %.
+      #   (0.15, 0.6): player 1 D 98.5 % (held); player 2 D 99.0 % (FAILED, < 15 % predicted); DD 97.8 % (FAILED, < 10 %).
+      #     All 8 seeds end in DD. Player 2 holds DD at the edge: at the 40 DD checkpoints of the last quarter its
+      #     sharpness is 3.06 (median; 2 / 0.6 = 3.33), eta S 1.84 (max 2.50), against S_DD = 5.3 at the noiseless
+      #     minimum, with D 0.79 against player 1's 0.87. The prediction compared 2 / eta with the minimum's sharpness;
+      #     the player moved to a flatter point inside the defecting region (self-stabilisation) instead of leaving it.
     morse_chicken:                      # two learners where mutual defection has no minimum but exploitation has one
       game: zone_pd_d1
       runs: [[3.0e-4, 100, 0.1], [1.0e-3, 30, 0.1]]   # [T, c, eta]: weight decay a = c T = 0.03 in both
@@ -383,6 +396,11 @@ experiments:
       #   DD 93.3 % (eta = 0.3: 33 / 38 %); direct DD -> CC jumps 0 in every seed (eta = 0.3: 23 and 19); entropy
       #   production 0.000 (0.037 / 0.033); all 8 seeds end in DD, and 8 of the 9 DD episodes last to the end. All three
       #   predictions held: at eta = 0.1 mutual defection is absorbing, and the cycle is gone.
+      # Sharpness check (2026-12-17; player 1's own sharpness at checkpoints from update 3000): DD median 3.85, 10.6 %
+      #   above 2 / 0.3 = 6.67 (94 checkpoints), against 3.78 and 10 % at eta = 0.3. So most of the DD states that
+      #   eta = 0.1 holds for good could be held at eta = 0.3 by the 2 / eta bound. The outcomes held, but the checkpoints
+      #   do not show the ejection mechanism (at the weak prior a third of the eta = 0.1 cloud lay past 6.67). An exit
+      #   autopsy at eta = 0.3 from the eta = 0.1 DD states would tell.
     conditional_prior:                  # out-of-sample test of eta * S(a) < 2: the same T, other prior precisions c (a = c T)
       game: zone_pd_d1
       temperature: 1.0e-3               # where c = 50 (a = 0.05, beyond the Morse point 0.045) gives C 100 %
@@ -407,51 +425,6 @@ experiments:
       # Checkpoint sharpness of the c = 5, eta = 0.3 run (home start): D checkpoints have median S 2.6 (10 of 11 below
       # 2 / eta = 6.7) and return 0.99, C checkpoints S 0.08 and return 0.61. The defect start loses D too (D share
       # 0.60 in the first quarter, 0.07-0.24 later) as |theta| inflates from 8 to 17. So both starts reach the same mix.
-    asym_eta:                           # two learners with different step sizes, both starting as defectors (DD)
-      game: zone_pd_d1
-      seeds: [0, 1, 2, 3, 4, 5, 6, 7]
-      pretrain_steps: 300
-      steps: 1500                       # at the smaller of the two steps = 0.3; scaled by 0.3 / min(eta)
-      measure_every: 50
-      decays: [0.01, 0.003]
-      etas: [[0.1, 0.3], [0.3, 0.1], [0.1, 0.1], [0.3, 0.3]]
-      # Predictions (before the runs), from the single-learner edge of stability (S = 7.2 at a = 0.01, so 2 / S = 0.28;
-      # S = 2.6 at a = 0.003, so 2 / S = 0.78), counting a player as defecting at the end if its D share is above 0.5:
-      # a = 0.01: (0.1, 0.3) -> player 1 defects and player 2 does not, in at least 6 of 8 seeds (the small-step learner
-      #   exploits the large-step one); (0.3, 0.1) -> the mirror image, at least 6 of 8; (0.1, 0.1) -> both defect,
-      #   at least 6 of 8; (0.3, 0.3) -> neither defects, at least 6 of 8.
-      # a = 0.003: both defect in all four step pairs, at least 6 of 8 seeds each (nothing is past the edge).
-      # First result, (0.3, 0.1) at a = 0.01: BOTH players defect at the end in 8 / 8 seeds (D 0.90 each): player 1's part
-      # of the prediction FAILED. Measured at the end: each player's own sharpness at the DD minimum is 4.1 (0.3 x 4.1 =
-      # 1.23 < 2), against 7.2 for a defector facing a stay-home partner at the same decay. Mutual defection is flatter
-      # than exploitation: against a defector the payoff gaps are smaller (P - S = 0.2 per step, against T - R = 0.4),
-      # so the same decay acts like a larger one on a sublinear S(a). The predictions above used the wrong sharpness.
-    dd_sharpness:                       # sharpness of the mutual-defection minimum against weight decay (seed 0)
-      game: zone_pd_d1
-      decays: [0.003, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04]
-      eta: 0.05                         # small, so that no DD minimum is lost to the step
-      steps: 9000                       # flow time 450, as in the stability sweep
-      # Results so far (seed 0; S_exploit from the stability sweeps at the same decays):
-      #   a      S_DD (P1 / P2)   D share at the DD minimum   S_exploit (D share)   S_exploit / S_DD
-      #   0.003  1.56 / 1.71      0.97                        2.56 (0.99)           1.6
-      #   0.01   4.10 / 4.12      0.90                        7.22 (0.97)           1.8
-      #   0.015  5.28 / 5.29      0.84                        9.80 (0.95)           1.9
-      #   0.02   6.01 / 6.02      0.76                        11.97 (0.93)          2.0
-      #   Mutual defection is 1.6-2x flatter than exploitation at every decay so far, and its D share falls faster with a.
-      #   a = 0.025, 0.03, 0.04 pending.
-    asym_eta2:                          # the stability map with both sharpnesses (a = 0.01): S_DD = 4.1, S_exploit = 7.2
-      decay: 0.01
-      runs: [[[0.1, 0.6], DD], [[0.6, 0.1], DD], [[0.6, 0.6], DD], [[0.3, 0.6], DD], [[0.3, 0.3], DC], [[0.1, 0.1], DC]]
-      # A joint state is stable for steps (eta1, eta2) when every player's eta_i S_i < 2 (cross-player terms are
-      # negligible at DD). 2 / S_DD = 0.49 and 2 / S_exploit = 0.28; a player cooperating (home) is flat (S ~ 0.2).
-      # Predictions (before the runs), counting a player as defecting at the end if its D share is above 0.5, each in
-      # at least 6 of 8 seeds:
-      # DD start, (0.1, 0.6): player 2 is thrown out of DD (0.6 x 4.1 = 2.5) while player 1 can hold exploitation
-      #   (0.1 x 7.2 = 0.7) -> player 1 exploits player 2. (0.6, 0.1): the mirror image, player 2 exploits.
-      # DD start, (0.6, 0.6): neither defects (out of DD, and exploitation is past the edge for both).
-      # DD start, (0.3, 0.6): neither defects (player 2 leaves DD; player 1's exploitation is past the edge, 2.2).
-      # DC start (player 1 defects, player 2 stays home), (0.3, 0.3): player 1 stops defecting (2.2 > 2) and the pair
-      #   ends cooperating (both C). (0.1, 0.1): player 1 keeps defecting (0.7 < 2); no prediction for player 2.
       # Result of the step test at c = 5: eta = 0.1 -> D share 0.96 (home) and 0.98 (defect), 8 / 8 chains each, at the
       # same radius (|theta| ~ 17). The entropic explanation's prediction FAILED: the step does matter at c = 5, although
       # the defecting checkpoints at eta = 0.3 have median sharpness 2.6 (eta S ~ 0.8).
@@ -471,6 +444,74 @@ experiments:
       #     difference of 2-5 (the decay alone gives P a = 7.07): the curvature is still rank one.
       # So at c = 5 the step decides (D 96-98 % at eta = 0.1, 16-27 % at 0.3) below the edge measured by lambda_max, and
       # not through the first-order Witten weight.
+    asym_eta:                           # two learners with different step sizes, both starting as defectors (DD)
+      game: zone_pd_d1
+      seeds: [0, 1, 2, 3, 4, 5, 6, 7]
+      pretrain_steps: 300
+      steps: 1500                       # at the smaller of the two steps = 0.3; scaled by 0.3 / min(eta)
+      measure_every: 50
+      decays: [0.01, 0.003]
+      etas: [[0.1, 0.3], [0.3, 0.1], [0.1, 0.1], [0.3, 0.3]]
+      # Predictions (before the runs), from the single-learner edge of stability (S = 7.2 at a = 0.01, so 2 / S = 0.28;
+      # S = 2.6 at a = 0.003, so 2 / S = 0.78), counting a player as defecting at the end if its D share is above 0.5:
+      # a = 0.01: (0.1, 0.3) -> player 1 defects and player 2 does not, in at least 6 of 8 seeds (the small-step learner
+      #   exploits the large-step one); (0.3, 0.1) -> the mirror image, at least 6 of 8; (0.1, 0.1) -> both defect,
+      #   at least 6 of 8; (0.3, 0.3) -> neither defects, at least 6 of 8.
+      # a = 0.003: both defect in all four step pairs, at least 6 of 8 seeds each (nothing is past the edge).
+      # First result, (0.3, 0.1) at a = 0.01: BOTH players defect at the end in 8 / 8 seeds (D 0.90 each): player 1's part
+      # of the prediction FAILED. Measured at the end: each player's own sharpness at the DD minimum is 4.1 (0.3 x 4.1 =
+      # 1.23 < 2), against 7.2 for a defector facing a stay-home partner at the same decay. Mutual defection is flatter
+      # than exploitation: against a defector the payoff gaps are smaller (P - S = 0.2 per step, against T - R = 0.4),
+      # so the same decay acts like a larger one on a sublinear S(a). The predictions above used the wrong sharpness.
+      # Result (all runs): a = 0.01 -> both players defect at the end in 8 / 8 seeds for all four step pairs (D 0.90 each):
+      #   (0.1, 0.1) held, the other three FAILED (0.3 x S_DD = 1.2 < 2: nothing was past the edge).
+      #   a = 0.003 -> both defect in 8 / 8 seeds for all four pairs (D 0.97): held.
+    dd_sharpness:                       # sharpness of the mutual-defection minimum against weight decay (seed 0)
+      game: zone_pd_d1
+      decays: [0.003, 0.01, 0.015, 0.02, 0.025, 0.03, 0.04]
+      eta: 0.05                         # small, so that no DD minimum is lost to the step
+      steps: 9000                       # flow time 450, as in the stability sweep
+      # Results (seed 0; S_exploit from the stability sweeps at the same decays):
+      #   a      S_DD (P1 / P2)   D share at the DD minimum   S_exploit (D share)   S_exploit / S_DD
+      #   0.003  1.56 / 1.71      0.97                        2.56 (0.99)           1.6
+      #   0.01   4.10 / 4.12      0.90                        7.22 (0.97)           1.8
+      #   0.015  5.28 / 5.29      0.84                        9.80 (0.95)           1.9
+      #   0.02   6.01 / 6.02      0.76                        11.97 (0.93)          2.0
+      #   0.025  0.54 / 9.47      0.30 / 0.80 (split)         13.79 (0.91)
+      #   0.03   1.67 / 1.67      0.28                        15.26 (0.89)          9.1
+      #   0.04   1.49 / 1.49      0.28                        17.10 (0.82)          11.5
+      #   Where it has a minimum (a <= 0.02), mutual defection is 1.6-2x flatter than exploitation, and its D share falls
+      #   faster with a. The DD minimum vanishes between a = 0.02 and 0.025: at 0.025 the symmetric pair splits into one
+      #   defector and one retreating player; at 0.03 and 0.04 both retreat to a flat symmetric point of partial
+      #   defection (D 0.28, S 1.5-1.7).
+    asym_eta2:                          # the stability map with both sharpnesses (a = 0.01): S_DD = 4.1, S_exploit = 7.2
+      decay: 0.01
+      runs: [[[0.1, 0.6], DD], [[0.6, 0.1], DD], [[0.6, 0.6], DD], [[0.3, 0.6], DD], [[0.3, 0.3], DC], [[0.1, 0.1], DC]]
+      # A joint state is stable for steps (eta1, eta2) when every player's eta_i S_i < 2 (cross-player terms are
+      # negligible at DD). 2 / S_DD = 0.49 and 2 / S_exploit = 0.28; a player cooperating (home) is flat (S ~ 0.2).
+      # Predictions (before the runs), counting a player as defecting at the end if its D share is above 0.5, each in
+      # at least 6 of 8 seeds:
+      # DD start, (0.1, 0.6): player 2 is thrown out of DD (0.6 x 4.1 = 2.5) while player 1 can hold exploitation
+      #   (0.1 x 7.2 = 0.7) -> player 1 exploits player 2. (0.6, 0.1): the mirror image, player 2 exploits.
+      # DD start, (0.6, 0.6): neither defects (out of DD, and exploitation is past the edge for both).
+      # DD start, (0.3, 0.6): neither defects (player 2 leaves DD; player 1's exploitation is past the edge, 2.2).
+      # DC start (player 1 defects, player 2 stays home), (0.3, 0.3): player 1 stops defecting (2.2 > 2) and the pair
+      #   ends cooperating (both C). (0.1, 0.1): player 1 keeps defecting (0.7 < 2); no prediction for player 2.
+      # Result (2026-12-17, noiseless, 8 seeds; own sharpness S_i at the end, a = 0.01): 1 of 6 held.
+      #   DD (0.1, 0.6): both defect 8 / 8 (FAILED). Player 2 keeps D 0.90 at S 3.2-3.6 in 7 seeds (eta S 1.9-2.2): it
+      #     self-stabilises at the edge 2 / 0.6 = 3.33 instead of leaving the DD valley (minimum: S 4.1).
+      #   DD (0.6, 0.1): the mirror image, both 8 / 8 (FAILED); player 1's median S 3.57.
+      #   DD (0.6, 0.6): neither 4, both 1, P1 exploits 1, P2 exploits 2 (FAILED). Some seeds end at flat points (seed 2:
+      #     DD at S ~ 2.4), others at partial defection past the edge (eta S up to 4.5).
+      #   DD (0.3, 0.6): both 3, P1 exploits 3, neither 2 (FAILED). Where player 1 exploits, its S is 4.4-5.5 against a
+      #     partner drifted to D 0.34-0.37.
+      #   DC (0.3, 0.3): P1 exploits 8 / 8 (FAILED: cooperation predicted). The stay-home partner drifts to D 0.33, and
+      #     against it the exploiter's S is 5.9, not 7.2: 0.3 x 5.9 = 1.77 < 2.
+      #   DC (0.1, 0.1): P1 exploits 8 / 8 (held).
+      #   The bound held: every player that ends clearly defecting (D > 0.75) has eta S <= 0.6 at step 0.1, <= 1.77 at
+      #   0.3, and 1.4-2.6 (median 2.1) at 0.6, an oscillation about the edge. The predictions used the sharpness of
+      #   fixed reference minima; the learners reached flatter points, by self-stabilisation along the defecting valley
+      #   or because the partner's drift flattened the exploiter's basin.
     conditional_temperature:            # is the weak-prior loss of D an equilibrium (Gibbs) effect?
       game: zone_pd_d1
       c: 5

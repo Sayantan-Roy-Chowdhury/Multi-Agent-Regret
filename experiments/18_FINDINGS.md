@@ -1,6 +1,6 @@
 # A learner cannot hold an exploit sharper than 2/η
 
-The main result of notebooks 15–18: in a grid Prisoner's Dilemma, **whether a
+The main result of notebooks 15–19: in a grid Prisoner's Dilemma, **whether a
 gradient learner exploits a partner who always cooperates is decided by the
 sharpness of the defecting basin of its regularised regret, compared with 2/η,
 the largest curvature that gradient descent with step η can settle in.**
@@ -13,12 +13,18 @@ the largest curvature that gradient descent with step η can settle in.**
   defection at the same temperature and prior. The same temperature and prior
   mean the same continuum stationary law, i.e. the same ground state of the
   Witten Laplacian.
+- **Two learners (notebook 19):** every player that ends clearly defecting has
+  ηS below 2, or oscillates about 2 with the largest step. Mutual defection is
+  1.6–2 times flatter than exploitation. A player whose step is too large for
+  the reference minimum can keep defecting at a flatter point near ηS = 2
+  instead of leaving.
 
 Notebooks:
 - [15: grid PD under learning noise](15_grid_pd.ipynb)
 - [16: where defection sits in weight space](16_weight_space_volume.ipynb)
 - [17: one input bit](17_one_input_bit.ipynb)
 - [18: sharpness against step size](18_sharpness_and_step_size.ipynb)
+- [19: exploitation is sharper than mutual defection](19_exploitation_sharper_than_mutual_defection.ipynb)
 
 Settings and the predictions recorded before each test are in
 [parameters.yaml](../parameters/parameters.yaml), under `experiments.grid_pd`.
@@ -263,6 +269,31 @@ narrowly: 78.8 %, still rising at the end. The direction is unambiguous: with a
 step that can hold the defecting basin, the cooperation and one-sided states of
 the η = 0.3 game disappear.
 
+At T = 10⁻³ (a = 0.05, where there is no defecting minimum) a six times smaller
+step, η = 0.05, changes nothing, as predicted: DD 0 % of the time as at
+η = 0.3, CC 58 % and NN 39 % (against 60 % and 34 %), and 7 of 8 seeds end in
+CC. There the learners cooperate because of the decay, not because of the step.
+
+**The fixed-norm cycle at η = 0.1 (notebook 18 §5).** The recorded prediction:
+if the direct DD → CC jumps are ejections at the edge of stability, then at
+η = 0.1 (2/η = 20) mutual defection is stable. Counted from the same diffusion
+time:
+
+| | η = 0.3 | η = 0.1 |
+|---|---|---|
+| DD (time share) | 33–38 % | **93 %** |
+| direct DD → CC jumps (8 seeds) | 19–23 | **0** |
+| entropy production at lag 1 | 0.033–0.037 | **0.000** |
+| mean DD episode (diffusion time) | 66–76 | 746 (8 of 9 last to the end) |
+
+All three predictions held, and all 8 seeds end in DD. But player 1's own
+sharpness at the DD checkpoints is the same at both steps: median 3.85 with
+10.6 % above 6.67 at η = 0.1, against 3.78 and 10 % at η = 0.3. So most of the
+DD states that η = 0.1 holds for good could be held at η = 0.3 too, by the 2/η
+bound. That is unlike the weak prior of section 5, where a third of the η = 0.1
+cloud lay past it. The step ends the cycle, but the checkpoints do not show how
+(section 9).
+
 **The cross-player terms do not matter for stability at DD.** At 10 DD
 checkpoints of the η = 0.3 run:
 - Each player's own sharpness is 4.2–5.8.
@@ -274,6 +305,59 @@ checkpoints of the η = 0.3 run:
 
 So the stability of mutual defection is decided player by player, by each
 player's own sharpness against its own step.
+
+**Mutual defection is flatter than exploitation (notebook 19 §2).** The
+noiseless procedure of section 2, with both players learning from DD (seed 0):
+
+| a | 0.003 | 0.01 | 0.015 | 0.02 | 0.025 | 0.03 | 0.04 |
+|---|---|---|---|---|---|---|---|
+| S of DD (D share) | 1.6 (0.97) | 4.1 (0.90) | 5.3 (0.84) | 6.0 (0.76) | splits | 1.7 (0.28) | 1.5 (0.28) |
+| S of exploitation (D share) | 2.6 (0.99) | 7.2 (0.97) | 9.8 (0.95) | 12.0 (0.93) | 13.8 (0.91) | 15.3 (0.89) | 17.1 (0.82) |
+
+Against a defector the payoff gaps that hold defection in place are smaller
+(P − S = 0.2 per step, against T − R = 0.4). So the DD minimum is 1.6–2 times
+flatter than exploitation, and it vanishes sooner, between a = 0.02 and 0.025.
+At 0.025 the symmetric pair splits into one defector (S 9.5) and one
+retreating player. At 0.03 and 0.04 both retreat to a flat symmetric point
+where each stands on D 28 % of the time.
+
+**Unequal and larger steps (notebook 19 §3–5).** The recorded predictions
+compared each player's step with the sharpness of a reference minimum: 7.2
+(exploitation) for the first set, then 4.1 (DD) and 7.2 at a = 0.01, and 5.3 and
+9.8 at a = 0.015 with noise. Most failed. The bound itself held:
+every player that ends clearly defecting (D > 0.75) has ηS ≤ 0.6 at step 0.1
+and ηS ≤ 1.77 at step 0.3. At step 0.6 its ηS is 1.4–2.6 (median 2.1): it sits
+at the edge and oscillates about it.
+The predictions failed because the learners reached flatter points than the
+reference minima, in two ways:
+- **Self-stabilisation at DD.** A player with step 0.6 at DD does not leave. It
+  keeps D 0.90 at a sharpness of 3.2–3.6 instead of the minimum's 4.1, with
+  ηS ≈ 2 (noiseless, 7 of 8 seeds, both orders). With noise at a = 0.015 the
+  same happens: player 2 with η = 0.6 against η = 0.15 holds DD 99 % of the
+  time, at sharpness 3.06 (median; noiseless minimum 5.3), giving up a little
+  defection (D 0.79 against 0.87).
+- **The partner's drift flattens exploitation.** A stay-home partner facing an
+  exploiter drifts to D 0.33. Against it, exploitation has S = 5.9, not 7.2, and
+  an η = 0.3 exploiter keeps defecting in 8 of 8 seeds (0.3 × 5.9 = 1.77).
+
+When both noisy players have η = 0.6, nobody holds D. They pass through it in
+brief spells (median 12 updates, longest 72, against 225–275 at η = 0.3), DD
+fills 2.2 % of the time, and the one-sided states caught at checkpoints sit at
+ηS ≈ 4.
+
+**Where only exploitation has a minimum (notebook 19 §6).** At a = 0.03 the DD
+minimum is gone and the exploitation minimum is not. With η = 0.1, so that
+exploitation can be held (0.1 × 15.3 = 1.5), the prediction was a game of
+chicken: one-sided defection and no DD.
+- Mutual defection vanished, as predicted: 0 % of the time in both runs,
+  against 78.8 % at a = 0.015.
+- One-sided defection mostly did not appear. At c = 100, T = 3×10⁻⁴: 0 % of
+  the time, and 0 of 8 seeds end with one defector. At c = 30, T = 10⁻³: 22 %,
+  and 5 of 8 seeds (3 clearly: D 0.75–0.80 against 0.30–0.37), with no role
+  swaps, still rising at the end.
+- Instead the learners settle at the flat symmetric point of partial defection
+  that the noiseless pair retreats to (D 0.28 each, regret 0.25). One-sided
+  defection appears only when the noise breaks that symmetry.
 
 ## 7. Hypotheses that failed
 
@@ -294,6 +378,11 @@ player's own sharpness against its own step.
 | c = 5: (a) the defecting valley has a sharp rim; (b) the first-order Witten weight e^{−η tr H/4} penalises D | (a) 1 of 10 checkpoints above 6.7 (too small a sample; the autopsy found 34 %); (b) tr H of D exceeds that of C by only 2–5 |
 | Parameter-free exit rate: thermal crossing along the top eigenvector, plus certain exit whenever ηS ≥ 2 | Failed in 4 of 5 runs: thermal escape is negligible (d/σ ≈ 7–10) and single crossings of the edge are survived |
 | Two learners at η = 0.1, T = 3×10⁻⁴: DD above 80 % after the first quarter | 78.8 %, rising to 95 % in the last quarter; 8 of 8 seeds DD at the end |
+| Unequal steps from DD at a = 0.01, using S = 7.2: the η = 0.3 player is thrown out | Both defect in 8 of 8 seeds for every pair: DD has S = 4.1, not 7.2 |
+| With both reference sharpnesses (4.1, 7.2): a player leaves wherever ηS > 2 there (6 predictions) | 1 of 6 held: an η = 0.6 player self-stabilises at DD (S 3.2–3.6), and a drifting partner flattens exploitation (S 5.9) |
+| Noisy, steps (0.15, 0.6): player 2 has D > 0.5 less than 15 % of the time, DD below 10 % | 99 % and 97.8 %: player 2 holds DD at S 3.06, at the edge 2/0.6 = 3.33 |
+| Noisy, steps (0.6, 0.6): each player has D > 0.5 less than 15 % of the time | 18–21 %, made of brief spells (median 12 updates) |
+| At a = 0.03 the PD plays like chicken: one-sided defection at least 25 % of the time, at least 5 of 8 seeds | 0 % and 22 % of the time, 0 and 5 of 8 seeds: the learners settle at a flat symmetric partial-defection point |
 
 ## 8. Limits and relation to known results
 
@@ -302,8 +391,10 @@ player's own sharpness against its own step.
 - One network width. Prior precisions c = 50 (most runs), 25 and 5.
 - The mechanism is established mainly with one learner against a frozen
   partner.
-- Hessians are evaluated at the endpoints of noiseless runs.
-- Two-learner evidence is the cycle analysis and the small-step runs.
+- Hessians are evaluated at the endpoints of noiseless runs and at checkpoints
+  of noisy ones, mostly for one player's own block.
+- Two-learner evidence: the cycle analysis, the small-step runs and notebook 19.
+  The sharpness of the DD minimum against decay is from one seed.
 
 **Known results**
 - That gradient descent can only settle at minima with λ_max < 2/η is classical
@@ -324,20 +415,17 @@ player's own sharpness against its own step.
 The result is a single criterion, η κ a < 2, that predicts whether a learner
 exploits a cooperator across layouts, representations, decays and step sizes.
 
-## 9. Pending results
+## 9. Open questions
 
-Recorded in `parameters.yaml` before the runs, results to be added:
-- **The weak prior (c = 5).**
-  - At η = 0.1: if the loss is not a stability effect, the D share stays within
-    10 points of η = 0.3.
-  - At T = 7×10⁻⁴ and 5×10⁻⁴ with c fixed: if the mix is the Gibbs law with a
-    temperature-independent volume term, the log odds of D grow by 0.39·Δ(1/T)
-    (167 nats at 7×10⁻⁴). Defection should then take over completely.
-- **Unequal step sizes (notebook 19).** Two learners start as mutual defectors
-  with steps (η₁, η₂) and a = 0.01, where 2/S = 0.28. Prediction: with (0.1,
-  0.3) player 1 keeps defecting and player 2 does not, and the mirror image for
-  (0.3, 0.1). Both should defect at (0.1, 0.1) and neither at (0.3, 0.3). At
-  a = 0.003 all four step pairs should give DD.
-- **Two learners, T = 10⁻³ with η = 0.05.** DD should stay absent, because there
-  is no D minimum at a = 0.05.
-- **The fixed-norm cycle with η = 0.1.**
+All runs recorded in `parameters.yaml` have finished. Questions the results
+leave open, with the test that would answer each:
+- **What ends mutual defection at η = 0.3 in the fixed-norm cycle?** At η = 0.1
+  DD lasts, yet its checkpoints are no sharper than at η = 0.3. Test: the exit
+  autopsy of section 5, restarted at η = 0.3 from the DD states of the η = 0.1
+  run, with both players' sharpness followed at every update.
+- **Is the symmetric partial-defection point of section 6 a minimum?** Test:
+  each player's own Hessian at the endpoints of the c = 100 run.
+- **Does the symmetry breaking at T = 10⁻³ end with one defector in every
+  seed?** Test: continue the c = 30 run.
+- **Where do the noiseless (0.6, 0.6) and (0.3, 0.6) runs settle?** Four
+  players end past the edge, at partial defection. Test: continue those runs.
