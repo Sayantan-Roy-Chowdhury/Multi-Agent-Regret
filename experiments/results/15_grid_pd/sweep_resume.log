@@ -1,0 +1,13 @@
+28 jobs (finished ones return from cache)
+18:56:34 done prior_eta ('zone_pd_d1', 0.0003, 0.1, 'discovery') in 0.0 min
+18:56:34 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 0 / 12000
+18:56:34 zone_pd_d1_T0.001_eta0.05_discovery: update 0 / 24000
+18:56:34 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 0 / 12000
+18:56:34 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 0 / 12000
+19:04:23 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 1200 / 12000
+19:04:30 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 1200 / 12000
+19:04:31 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 1200 / 12000
+19:15:37 zone_pd_d1_T0.001_fixed_eta0.1_discovery: update 2400 / 12000
+19:15:49 zone_pd_d1_T0.001_eta0.05_discovery: update 2400 / 24000
+19:16:01 zone_pd_d1_T0.001_c30_eta0.1_0.1_discovery: update 2400 / 12000
+19:16:03 zone_pd_d1_T0.0003_c100_eta0.1_0.1_discovery: update 2400 / 12000
